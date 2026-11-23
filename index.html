@@ -63,7 +63,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v27</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v28</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -287,7 +287,7 @@ function stuP(){
   S.forEach(s=>{
     h+=`<div class="card"><div class="top" onclick="tg('${s.id}')"><div style="display:flex;gap:10px;align-items:center">${s.photo?`<img src="${s.photo}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>`}<div><b>${esc(s.name)}</b> <small class="g">${s.code}</small><br><small class="g">${esc(s.phone)} · ${t(s.batch)}${s.bno?' · Batch '+esc(s.bno):''} · ${s.date}</small></div></div><div style="text-align:right">${t('Paid')}: ${taka(s.fp)} / ${taka(s.fee)}<br><span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span></div></div>`;
     if(ex===s.id)h+=`<hr><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="line-height:1.8"><b style="font-size:18px">${esc(s.name)}</b> <small class="g">${s.code}</small><br>📞 ${esc(s.phone)||'-'}<br>📍 ${esc(s.addr)||'-'}<br>${t('Batch')}: ${t(s.batch)} · Batch No: <b>${esc(s.bno||'-')}</b> · ${t('Date')}: ${s.date}<br><span onclick="event.stopPropagation()"><input id="bn_edit" placeholder="Batch No" value="${esc(s.bno||'')}" style="width:110px;padding:4px"> <button class="dk" onclick="setBno('${s.id}')">Save Batch No</button></span><br>${t('Course Fee')}: ${taka(s.fee)} · ${t('Paid')}: ${taka(s.fp)} · <span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span><br><button class="dk" style="margin-top:6px" onclick="certDlg('${s.id}')">🎓 Certificate</button> <button class="dk" style="margin-top:6px" onclick="printStu('${s.id}')">🖨 Print profile</button></div><div style="text-align:center;flex:none">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;border-radius:8px;object-fit:cover;cursor:pointer;border:1px solid #ddd" onclick="viewStuPhoto('${s.id}')">`:`<div style="width:110px;height:130px;border-radius:8px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:40px">👤</div>`}<div style="margin-top:6px"><label style="font-size:12px;cursor:pointer;color:#d71920;font-weight:bold">${s.photo?'Change photo':'Add student photo'}<input type="file" accept="image/*" style="display:none" onchange="setStuPhoto('${s.id}',this.files)"></label>${s.photo&&role==='admin'?`<br><a href="#" style="font-size:12px" onclick="delStuPhoto('${s.id}');return false">Remove photo</a>`:''}</div></div></div>`+stuEdit(s)+`<div class="form" style="margin-top:12px">${F('p_kind','Payment type','text','First',['Admission','First','Second','Third','Instrument'])}${F('p_amt','Amount','number')}${F('p_m','Method','text','Cash',METHODS)}${F('p_date','Date','date',today())}<button class="btn" onclick="addSP('${s.id}')">${t('Add Payment')}</button></div><p><b>${t('Payment History')}</b> · Instrument: ${taka(s.ins)}</p>`+
-      (s.ps.map(p=>`<div class="hist"><div>${p.date} · ${p.kind} · ${p.method}<br><small class="g">${p.no}</small></div><div><b>${taka(p.amt)}</b> <button class="dk" onclick="doc('sp','${p.id}')">${t('Receipt')}</button>${role==='admin'?` <button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delSP('${p.id}')">🗑</button>`:''}</div></div>`).join('')||t('No data'));
+      (s.ps.map(p=>ee===p.id?`<div class="card" style="background:#fafafa"><b>✎ Edit payment ${p.no}</b><div class="form" style="margin-top:8px">${F('pe_kind','Payment type','text',p.kind,['Admission','First','Second','Third','Instrument'])}${F('pe_amt','Amount','number',p.amt)}${F('pe_m','Method','text',p.method,METHODS)}${F('pe_date','Date','date',p.date)}<button class="btn" onclick="savePay('${p.id}')">${t('Save')}</button><button class="dk" onclick="ee=null;render()">Cancel</button></div></div>`:`<div class="hist"><div>${p.date} · ${p.kind} · ${p.method}<br><small class="g">${p.no}</small></div><div><b>${taka(p.amt)}</b> <button class="dk" onclick="doc('sp','${p.id}')">${t('Receipt')}</button>${role==='admin'?` <button class="dk" onclick="ee='${p.id}';render()">✎</button> <button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delSP('${p.id}')">🗑</button>`:''}</div></div>`).join('')||t('No data'));
     if(ex===s.id&&role==='admin')h+=`<p style="margin:8px 0 0"><button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delStu('${s.id}')">🗑 Remove student</button></p>`;
     h+='</div>';
   });
@@ -339,6 +339,18 @@ function delStu(id){
   DB.sp=DB.sp.filter(p=>p.sid!==id);
   DB.stu=DB.stu.filter(x=>x.id!==id);
   ex=null;log('Student removed',s.code+' '+s.name+' payments voided: '+ps.length);save();render();
+}
+function savePay(id){
+  if(!adm())return;
+  const p=DB.sp.find(x=>x.id===id);if(!p)return;
+  const s=sSum(DB.stu.find(x=>x.id===p.sid)),k=g('pe_kind'),a=+g('pe_amt');
+  if(!(a>0)){err='Enter a valid amount';return render()}
+  const fpOthers=s.fp-(p.kind!=='Instrument'?p.amt:0);
+  if(k!=='Instrument'&&fpOthers+a>s.fee){err='Amount is more than the course fee allows (max '+taka(s.fee-fpOthers)+')';return render()}
+  const old=p.kind+' '+taka(p.amt)+' '+p.date;
+  p.kind=k;p.amt=a;p.method=g('pe_m')||p.method;p.date=g('pe_date')||p.date;
+  DB.tx.forEach(x=>{if(x.src===id){x.amt=a;x.date=p.date;x.method=p.method;x.cat=k==='Admission'?'Student Admission Fees':k==='Instrument'?'Instrument Sales':'Student Installments';x.desc=k+' - '+s.name}});
+  log('Student payment edited',s.name+': '+old+' -> '+k+' '+taka(a)+' '+p.date);ee=null;save();render();
 }
 function delSP(id){
   if(!adm())return;
