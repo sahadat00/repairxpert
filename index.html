@@ -75,7 +75,7 @@ const BN={'Dashboard':'ড্যাশবোর্ড','Students':'স্টু�
 'Total Students':'মোট স্টুডেন্ট','Morning':'সকাল','Evening':'সন্ধ্যা','Total Student Fees':'মোট কোর্স ফি','Total Student Payments':'মোট জমা','Total Student Due':'মোট বকেয়া',"Today's Service Jobs":'আজকের সার্ভিস জব','Pending Jobs':'পেন্ডিং জব','Delivered Jobs':'ডেলিভারি হয়েছে','Monthly Income':'মাসিক আয়','Monthly Expenses':'মাসিক খরচ','Net Profit':'নিট লাভ','Employee Salary Due':'কর্মচারী বেতন বাকি','Customer Due':'কাস্টমার বাকি',
 'Name':'নাম','Phone':'ফোন','Address':'ঠিকানা','Batch':'ব্যাচ','Course Fee':'কোর্স ফি','Date':'তারিখ','Amount':'টাকা','Method':'মাধ্যম','Save':'সংরক্ষণ','Add Payment':'পেমেন্ট যোগ','Payment History':'পেমেন্ট হিস্টরি','Receipt':'রসিদ','Invoice':'ইনভয়েস','Print':'প্রিন্ট','Status':'স্ট্যাটাস','Technician':'টেকনিশিয়ান','Problem':'সমস্যা','Parts Cost':'পার্টস খরচ','Selling Price':'বিক্রয় মূল্য','Profit':'লাভ','Designation':'পদবী','Salary':'বেতন','Bonus':'বোনাস','Advance':'অগ্রিম','Remaining':'বাকি','Category':'ক্যাটাগরি','Description':'বিবরণ','Add':'যোগ করুন','Supplier':'সরবরাহকারী','Quantity':'পরিমাণ','Purchase Price':'ক্রয়মূল্য','Low Stock':'স্টক কম','Activity Log':'অ্যাক্টিভিটি লগ','Backup':'ব্যাকআপ','Restore':'রিস্টোর',
 'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'কমন / অ্যাডমিন','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক'};
-let lang='en',page='dash',role='admin',sec=null,unl={},jt='pending',rp='monthly',dm='',dq='',ry='',rmn='',shf=false,shx=null,sf=0,jf=0,ef=0,pf=0,ex=null,q='',bf='',dueOnly=false,bo=false,dbo=false,ee=null,err='';
+let lang='en',page='dash',role='admin',sec=null,unl={},jt='pending',rp='monthly',dm='',dq='',ry='',rmn='',shf=false,shx=null,sf=0,jf=0,ef=0,pf=0,ex=null,q='',bf='',dueOnly=false,bo=false,dbo=false,ee=null,txm='',bsel='',bopen=false,rop=false,roy='',rom='',err='';
 const t=k=>lang==='bn'&&BN[k]?BN[k]:k;
 const taka=n=>'৳ '+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
@@ -258,8 +258,50 @@ function monthDue(S,off){
 function secDash(){
   const d=today(),m=d.slice(0,7)+'-01',u=sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
   const fin=cd('Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),'dark')+cd('Employee Salary Due',taka(due),'rd');
-  if(u==='training'){const S=DB.stu.map(sSum);return `<h2>🎓 ${t('Training')} - ${t('Dashboard')}</h2><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${monthDue(S,-2)}${monthDue(S,-1)}${monthDue(S,0)}${fin}</div>`}
-  const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs',J.filter(j=>j.status==='Delivered').length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${cd('Profit',taka(sum(J,jProfit)))}${fin}</div>`;
+  if(u==='training'){const S=DB.stu.map(sSum);return `<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}${bsel?batchDash(bsel)+'<hr>':''}<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${fin}</div>`}
+  const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs (This Month)',J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d).length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${cd('Profit (This Month)',taka(sum(J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d),jProfit)))}${fin}</div>`;
+}
+
+/* ---------- Month / Batch helpers ---------- */
+const curM=()=>txm||today().slice(0,7);
+const inM=(d,m)=>m==='all'||String(d||'').slice(0,7)===m;
+function monthSel(){
+  const cm=curM(),cur=today().slice(0,7),ms=new Set([cur]);
+  DB.tx.forEach(x=>{if(x.date)ms.add(String(x.date).slice(0,7))});DB.jobs.forEach(x=>{if(x.date)ms.add(String(x.date).slice(0,7))});
+  const L=[...ms].filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse();
+  return `<div class="row noprint"><label style="margin:0;font-size:14px;color:#111">📅 ${lang==='bn'?'মাস':'Month'}</label><select style="max-width:200px" onchange="txm=this.value;render()">${L.map(m=>`<option value="${m}" ${cm===m?'selected':''}>${MN[+m.slice(5,7)-1]} ${m.slice(0,4)}${m===cur?' (Current)':''}</option>`).join('')}<option value="all" ${cm==='all'?'selected':''}>All time</option></select></div>`;
+}
+const monthLabel=m=>m==='all'?'All time':MN[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const batchList=()=>[...new Set(DB.stu.map(s=>String(s.bno||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+function batchBar(){
+  const B=batchList();
+  return `<div class="noprint" style="margin:0 0 10px"><select style="max-width:220px" onchange="bsel=this.value;render()"><option value="">📁 ${lang==='bn'?'ব্যাচ (সব)':'Batch (all)'}</option>${B.map(b=>`<option value="${esc(b)}" ${b===bsel?'selected':''}>${lang==='bn'?'ব্যাচ':'Batch'} ${esc(b)}</option>`).join('')}</select></div>`;
+}
+function batchDash(b){
+  const S=DB.stu.map(sSum).filter(s=>String(s.bno||'').trim()===b);
+  const man=live().filter(x=>x.unit==='training'&&!x.src&&String(x.batch||'').trim()===b);
+  const mi=sum(man.filter(x=>x.type==='income'),x=>x.amt),got=sum(S,s=>s.total);
+  return `<h3>📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
+  ${tbl(['ID','Name','Phone','Fee','Paid','Due'],S.map(s=>[esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),'<b style="color:#d71920">'+taka(s.due)+'</b>']))}`;
+}
+function yearsList(){
+  const cy=today().slice(0,4),ys=new Set([cy]);
+  DB.tx.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});DB.stu.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});DB.jobs.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});
+  return [...ys].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
+}
+function ovReport(){
+  const y=roy||today().slice(0,4),m=rom,f=m?y+'-'+m+'-01':y+'-01-01',to=m?y+'-'+m+'-'+String(new Date(+y,+m,0).getDate()).padStart(2,'0'):y+'-12-31';
+  const per=unit=>{const T=live().filter(x=>x.unit===unit&&x.date>=f&&x.date<=to),i=sum(T.filter(x=>x.type==='income'),x=>x.amt),e=sum(T.filter(x=>x.type==='expense'),x=>x.amt),sl=sum(T.filter(x=>x.type==='expense'&&x.cat==='Employee Salary'),x=>x.amt);return{i,e,sl,n:i-e}};
+  const tr=per('training'),sv=per('service'),cm=per('common'),S=DB.stu.map(sSum),J=DB.jobs;
+  const newS=S.filter(s=>s.date>=f&&s.date<=to),jr=J.filter(j=>j.date>=f&&j.date<=to),jd=J.filter(j=>j.delivered&&j.delivered>=f&&j.delivered<=to);
+  const spIn=sum(DB.sp.filter(p=>p.date>=f&&p.date<=to),p=>p.amt);
+  const bd=(txt,c)=>`<div style="margin:16px 0 8px"><span class="badge" style="background:${c};color:#fff;font-size:14px;padding:4px 14px">${txt}</span></div>`;
+  return `<h3 style="margin:0">📑 ${t('Reports')}</h3>
+  <div class="form noprint" style="margin:10px 0"><div><label>${lang==='bn'?'বছর':'Year'}</label><select onchange="roy=this.value;render()">${yearsList().map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}</option>`).join('')}</select></div><div><label>${lang==='bn'?'মাস':'Month'}</label><select onchange="rom=this.value;render()"><option value="">Yearly (whole year)</option>${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${rom===v?'selected':''}>${n}</option>`}).join('')}</select></div></div>
+  <p><b>${m?MN[+m-1]+' ':''}${y}</b> (${f} → ${to})</p>
+  ${bd('🎓 Training','#16a34a')}<div class="grid">${cd('Income',taka(tr.i))}${cd('Expense',taka(tr.e))}${cd('Net Profit',taka(tr.n),tr.n>=0?'dark':'rd')}${cd('Salary Paid',taka(tr.sl))}${cd('New Admissions',newS.length)}${cd('Total Student Fees',taka(sum(newS,s=>s.fee)))}${cd('Student payments received',taka(spIn))}${cd('Total Student Due',taka(sum(newS,s=>s.due)),'rd')}</div>
+  ${bd('🔧 Service','#000')}<div class="grid">${cd('Income',taka(sv.i))}${cd('Expense',taka(sv.e))}${cd('Net Profit',taka(sv.n),sv.n>=0?'dark':'rd')}${cd('Salary Paid',taka(sv.sl))}${cd('Jobs Received',jr.length)}${cd('Delivered Jobs',jd.length)}${cd('Profit (delivered jobs)',taka(sum(jd,jProfit)))}${cd('Customer Due (all time)',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
+  ${bd('⚙ Common / Admin','#6d28d9')}<div class="grid">${cd('Income',taka(cm.i))}${cd('Expense',taka(cm.e))}${cd('Total Net Profit (all)',taka(tr.n+sv.n+cm.n),tr.n+sv.n+cm.n>=0?'dark':'rd')}</div>`;
 }
 function keep(){const el=document.getElementById('q'),p=el.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
 const tg=id=>{ex=ex===id?null:id;ee=null;render()};
@@ -268,9 +310,9 @@ const tg=id=>{ex=ex===id?null:id;ee=null;render()};
 function dashP(){
   const S=DB.stu.map(sSum),m=today().slice(0,7)+'-01',d=today();
   const inc=sumTx('income',m,d),exp=sumTx('expense',m,d);
-  return `<h2>${t('Overall')} ${t('Dashboard')}</h2><div class="grid">
+  return `<div class="row"><h2 style="flex:1;margin:0">${t('Overall')} ${t('Dashboard')}</h2><button class="btn" onclick="rop=!rop;if(rop&&!roy){roy=today().slice(0,4);rom=today().slice(5,7)}render()">📑 ${t('Reports')} ${rop?'▴':'▾'}</button></div>${rop?`<div class="card" style="margin-top:10px">${ovReport()}</div>`:''}<div class="grid" style="margin-top:12px">
   ${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}
-  ${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${monthDue(S,-2)}${monthDue(S,-1)}${monthDue(S,0)}
+  ${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}
   ${cd("Today's Service Jobs",DB.jobs.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',DB.jobs.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs',DB.jobs.filter(j=>j.status==='Delivered').length)}
   ${cd('Monthly Income',taka(inc))}${cd('Monthly Expenses',taka(exp))}${cd('Net Profit',taka(inc-exp),'dark')}
   ${cd('Employee Salary Due',taka(sum(DB.emps.map(eSum),e=>Math.max(e.rem,0))),'rd')}${cd('Customer Due',taka(sum(DB.jobs,j=>Math.max(jDue(j),0))),'rd')}</div>`;
@@ -422,11 +464,11 @@ function addJP(id){
 
 /* ---------- Service Accounting ---------- */
 function accP(){
-  const d=today(),J=DB.jobs,techs=[...new Set(J.map(j=>j.tech))];
-  return `<h2>${t('Service Accounting')}</h2><div class="grid">${cd('Daily Received Jobs',J.filter(j=>j.date===d).length,'dark')}${cd('Daily Delivered Jobs',J.filter(j=>j.delivered===d).length)}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}
-  ${cd('Selling Price',taka(sum(J,j=>j.price)))}${cd('Parts Cost',taka(sum(J,pc)))}${cd('Additional Expense',taka(sum(J,j=>j.extra)))}${cd('Profit',taka(sum(J,jProfit)),'dark')}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
+  const d=today(),cm=curM(),JA=DB.jobs,J=JA.filter(j=>inM(j.date,cm)),techs=[...new Set(J.map(j=>j.tech))];
+  return `<h2>${t('Service Accounting')} <small class="g">(${monthLabel(cm)})</small></h2>${monthSel()}<div class="grid">${cd('Daily Received Jobs',J.filter(j=>j.date===d).length,'dark')}${cd('Daily Delivered Jobs',J.filter(j=>j.delivered===d).length)}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}
+  ${cd('Selling Price',taka(sum(J,j=>j.price)))}${cd('Parts Cost',taka(sum(J,pc)))}${cd('Additional Expense',taka(sum(J,j=>j.extra)))}${cd('Profit',taka(sum(J,jProfit)),'dark')}${cd('Customer Due (all time)',taka(sum(JA,j=>Math.max(jDue(j),0))),'rd')}</div>
   <h3>Technician-wise Report</h3>${tbl(['Technician','Jobs','Delivered','Selling Price','Parts Cost','Additional Expense','Profit'],techs.map(n=>{const x=J.filter(j=>j.tech===n);return[esc(n),x.length,x.filter(j=>j.status==='Delivered').length,taka(sum(x,j=>j.price)),taka(sum(x,pc)),taka(sum(x,j=>j.extra)),`<b>${taka(sum(x,jProfit))}</b>`]}))}
-  <h3 style="margin-top:16px">Customer Payment History</h3>${tbl(['Date','Receipt','Job','Name','Method','Amount'],J.flatMap(j=>j.pays.map(p=>[p.date,p.no,j.no,esc(j.cname),p.method,taka(p.amt)])))}`;
+  <h3 style="margin-top:16px">Customer Payment History</h3>${tbl(['Date','Receipt','Job','Name','Method','Amount'],JA.flatMap(j=>j.pays.filter(p=>inM(p.date,cm)).map(p=>[p.date,p.no,j.no,esc(j.cname),p.method,taka(p.amt)])))}`;
 }
 
 /* ---------- Employees ---------- */
@@ -476,9 +518,9 @@ function paySal(id){
 /* ---------- Income / Expense ---------- */
 function txP(type){
   const cats=type==='income'?(sec==='training'?['Student Admission Fees','Student Installments','Instrument Sales','Other Income']:sec==='service'?['Mobile Repairing Income','Other Income']:['Student Admission Fees','Student Installments','Instrument Sales','Mobile Repairing Income','Other Income']):['Shop Rent','Employee Salary','Parts Purchase','Electricity Bill','Internet Bill','Facebook Marketing','Other Expenses'];
-  const L=liveU().filter(x=>x.type===type).sort((a,b)=>b.date.localeCompare(a.date));
+  const cm=curM(),L=liveU().filter(x=>x.type===type&&inM(x.date,cm)).sort((a,b)=>b.date.localeCompare(a.date));
   const tr=type==='income'&&sec==='training';
-  return `<h2>${t(type==='income'?'Income':'Expenses')}: ${taka(sum(L,x=>x.amt))}</h2><div class="grid">${cats.map(c=>cd(c,taka(sum(L.filter(x=>x.cat===c),x=>x.amt)))).join('')}</div>
+  return `<h2>${t(type==='income'?'Income':'Expenses')}: ${taka(sum(L,x=>x.amt))} <small class="g">(${monthLabel(cm)})</small></h2>${monthSel()}<div class="grid">${cats.map(c=>cd(c,taka(sum(L.filter(x=>x.cat===c),x=>x.amt)))).join('')}</div>
   ${type==='expense'&&sec==='service'?shopsHtml():''}
   <div class="card"><div class="form">${F('t_cat','Category','text','',cats)}${F('t_amt','Amount','number')}${F('t_desc','Description (optional)')}${tr?F('t_name','Name (optional)')+F('t_batch','Batch No (optional)'):''}${F('t_m','Method','text','Cash',METHODS)}${F('t_date','Date','date',today())}${sec==='common'?F('t_unit','Department','text','common',['common','training','service']):''}<button class="btn" onclick="addT('${type}')">${t('Add')}</button></div></div>
   ${tbl(tr?['Date','Category','Name','Batch No','Description','Method','Amount','']:['Date','Category','Description','Method','Amount',''],L.map(x=>[x.date,x.cat,...(tr?[esc(x.name||''),esc(x.batch||'')]:[]),esc(x.desc),x.method,'<b>'+taka(x.amt)+'</b>',x.src&&!DB.sal.some(y=>y.id===x.src)?'<small class="g">auto</small>':`<button class="dk" onclick="voidT('${x.id}')">Delete</button>`]))}`;
