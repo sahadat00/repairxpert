@@ -258,7 +258,7 @@ function monthDue(S,off){
 function secDash(){
   const d=today(),m=d.slice(0,7)+'-01',u=sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
   const fin=cd('Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),'dark')+cd('Employee Salary Due',taka(due),'rd');
-  if(u==='training'){const S=DB.stu.map(sSum);return `<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}${bsel?batchDash(bsel)+'<hr>':''}<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${fin}</div>`}
+  if(u==='training'){const S=DB.stu.map(sSum);return `<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}${bsel?batchDash(bsel)+'<hr><h3>📅 '+monthLabel(today().slice(0,7))+' <small class="g">('+(lang==='bn'?'চলতি মাস':'current month')+')</small></h3>':''}<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${fin}</div>`}
   const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs (This Month)',J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d).length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${cd('Profit (This Month)',taka(sum(J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d),jProfit)))}${fin}</div>`;
 }
 
@@ -279,9 +279,11 @@ function batchBar(){
 }
 function batchDash(b){
   const S=DB.stu.map(sSum).filter(s=>String(s.bno||'').trim()===b);
+  const sm=S.map(x=>String(x.date||'').slice(0,7)).filter(Boolean).sort()[0]||today().slice(0,7),mi2=sumTx('income',sm+'-01',sm+'-31','training'),me2=sumTx('expense',sm+'-01',sm+'-31','training');
   const man=live().filter(x=>x.unit==='training'&&!x.src&&String(x.batch||'').trim()===b);
   const mi=sum(man.filter(x=>x.type==='income'),x=>x.amt),got=sum(S,s=>s.total);
   return `<h3>📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
+  <h3 style="margin-top:14px">📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${cd('Monthly Income',taka(mi2))}${cd('Monthly Expenses',taka(me2))}${cd('Net Profit',taka(mi2-me2),mi2-me2>=0?'dark':'rd')}</div>
   ${tbl(['ID','Name','Phone','Fee','Paid','Due'],S.map(s=>[esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),'<b style="color:#d71920">'+taka(s.due)+'</b>']))}`;
 }
 function yearsList(){
