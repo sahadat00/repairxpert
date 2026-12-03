@@ -291,33 +291,29 @@ function yearsList(){
   DB.tx.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});DB.stu.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});DB.jobs.forEach(x=>{if(x.date)ys.add(String(x.date).slice(0,4))});
   return [...ys].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
 }
-function ovReport(){
-  const y=roy||today().slice(0,4),m=rom,f=m?y+'-'+m+'-01':y+'-01-01',to=m?y+'-'+m+'-'+String(new Date(+y,+m,0).getDate()).padStart(2,'0'):y+'-12-31';
+function ovReport(full){
+  const cy0=today().slice(0,4),y=full?(roy||cy0):cy0,m=full?rom:today().slice(5,7),f=m?y+'-'+m+'-01':y+'-01-01',to=m?y+'-'+m+'-'+String(new Date(+y,+m,0).getDate()).padStart(2,'0'):y+'-12-31';
   const per=unit=>{const T=live().filter(x=>x.unit===unit&&x.date>=f&&x.date<=to),i=sum(T.filter(x=>x.type==='income'),x=>x.amt),e=sum(T.filter(x=>x.type==='expense'),x=>x.amt),sl=sum(T.filter(x=>x.type==='expense'&&x.cat==='Employee Salary'),x=>x.amt);return{i,e,sl,n:i-e}};
   const tr=per('training'),sv=per('service'),cm=per('common'),S=DB.stu.map(sSum),J=DB.jobs;
   const newS=S.filter(s=>s.date>=f&&s.date<=to),jr=J.filter(j=>j.date>=f&&j.date<=to),jd=J.filter(j=>j.delivered&&j.delivered>=f&&j.delivered<=to);
   const spIn=sum(DB.sp.filter(p=>p.date>=f&&p.date<=to),p=>p.amt);
   const bd=(txt,c)=>`<div style="margin:16px 0 8px"><span class="badge" style="background:${c};color:#fff;font-size:14px;padding:4px 14px">${txt}</span></div>`;
+  const tI=sumTx('income',f,to),tE=sumTx('expense',f,to),tN=tI-tE;
+  const totalHtml=`${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Income',taka(tI))}${cd('Expense',taka(tE))}${cd('Total Net Profit',taka(tN),tN>=0?'dark':'rd')}</div>`;
+  if(!full)return `<p style="margin:0"><b>${MN[+m-1]} ${y}</b></p>`+totalHtml;
   return `<h3 style="margin:0">📑 ${t('Reports')}</h3>
   <div class="form noprint" style="margin:10px 0"><div><label>${lang==='bn'?'বছর':'Year'}</label><select onchange="roy=this.value;render()">${yearsList().map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}</option>`).join('')}</select></div><div><label>${lang==='bn'?'মাস':'Month'}</label><select onchange="rom=this.value;render()"><option value="">Yearly (whole year)</option>${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${rom===v?'selected':''}>${n}</option>`}).join('')}</select></div></div>
   <p><b>${m?MN[+m-1]+' ':''}${y}</b> (${f} → ${to})</p>
   ${bd('🎓 Training','#16a34a')}<div class="grid">${cd('Income',taka(tr.i))}${cd('Expense',taka(tr.e))}${cd('Net Profit',taka(tr.n),tr.n>=0?'dark':'rd')}${cd('Salary Paid',taka(tr.sl))}${cd('New Admissions',newS.length)}${cd('Total Student Fees',taka(sum(newS,s=>s.fee)))}${cd('Student payments received',taka(spIn))}${cd('Instrument Fee',taka(sum(DB.sp.filter(p=>p.kind==='Instrument'&&p.date>=f&&p.date<=to),p=>p.amt)))}${cd('Total Student Due',taka(sum(newS,s=>s.due)),'rd')}</div>
   ${bd('🔧 Service','#16a34a')}<div class="grid">${cd('Income',taka(sv.i))}${cd('Expense',taka(sv.e))}${cd('Net Profit',taka(sv.n),sv.n>=0?'dark':'rd')}${cd('Salary Paid',taka(sv.sl))}${cd('Jobs Received',jr.length)}${cd('Delivered Jobs',jd.length)}${cd('Profit (delivered jobs)',taka(sum(jd,jProfit)))}${cd('Customer Due (all time)',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
-  ${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Income',taka(cm.i))}${cd('Expense',taka(cm.e))}${cd('Total Net Profit (all)',taka(tr.n+sv.n+cm.n),tr.n+sv.n+cm.n>=0?'dark':'rd')}</div>`;
+  ${totalHtml}`;
 }
 function keep(){const el=document.getElementById('q'),p=el.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
 const tg=id=>{ex=ex===id?null:id;ee=null;render()};
 
 /* ---------- Dashboard ---------- */
 function dashP(){
-  const S=DB.stu.map(sSum),m=today().slice(0,7)+'-01',d=today();
-  const inc=sumTx('income',m,d),exp=sumTx('expense',m,d);
-  return `<div class="row"><h2 style="flex:1;margin:0">${t('Overall')} ${t('Dashboard')}</h2><button class="btn" onclick="rop=!rop;if(rop&&!roy){roy=today().slice(0,4);rom=today().slice(5,7)}render()">📑 ${t('Reports')} ${rop?'▴':'▾'}</button></div>${rop?`<div class="card" style="margin-top:10px">${ovReport()}</div>`:''}<div class="grid" style="margin-top:12px">
-  ${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}
-  ${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(sum(S,s=>s.total)))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}
-  ${cd("Today's Service Jobs",DB.jobs.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',DB.jobs.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs',DB.jobs.filter(j=>j.status==='Delivered').length)}
-  ${cd('Monthly Income',taka(inc))}${cd('Monthly Expenses',taka(exp))}${cd('Net Profit',taka(inc-exp),'dark')}
-  ${cd('Employee Salary Due',taka(sum(DB.emps.map(eSum),e=>Math.max(e.rem,0))),'rd')}${cd('Customer Due',taka(sum(DB.jobs,j=>Math.max(jDue(j),0))),'rd')}</div>`;
+  return `<div class="row"><h2 style="flex:1;margin:0">${t('Overall')} ${t('Dashboard')}</h2><button class="btn" onclick="rop=!rop;if(rop&&!roy){roy=today().slice(0,4);rom=today().slice(5,7)}render()">📑 ${t('Reports')} ${rop?'▴':'▾'}</button></div><div class="card" style="margin-top:10px">${ovReport(!!rop)}</div>`;
 }
 
 function shrink(file,m){m=m||700;return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=rej;i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.65))};i.src=r.result};r.readAsDataURL(file)})}
