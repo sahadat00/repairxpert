@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v33</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v34</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -141,7 +141,7 @@ async function start(u){
   const{data:p}=await sb.from('profiles').select('*').eq('id',u.id).single();
   me={name:(p&&p.full_name)||u.email,role:(p&&p.role)||'employee',id:u.id,email:u.email,created:u.created_at};role=me.role;
   if(!(await loadRemote()))return;
-  if(role!=='admin'&&me.created&&new Date(me.created)>=RELEASE){for(let i=0;i<3&&!(DB.users&&DB.users[u.id]);i++){DB.users=DB.users||{};DB.users[u.id]={id:u.id,name:me.name,email:u.email,status:'pending',level:'folders',created:today()};await quietSave()}}
+  if(role!=='admin'&&me.created&&new Date(me.created)>=RELEASE){regOk=true;for(let i=0;i<3&&!(DB.users&&DB.users[u.id]);i++){DB.users=DB.users||{};DB.users[u.id]={id:u.id,name:me.name,email:u.email,status:'pending',level:'folders',created:today()};await quietSave()}regOk=!!(DB.users&&DB.users[u.id])}
   document.getElementById('who').textContent=me.name+' ('+role+')';
   document.getElementById('logoutBtn').style.display='';document.getElementById('refBtn').style.display='';
   render();startPoll();
@@ -209,12 +209,13 @@ function calcAccess(){
   if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return e.level==='full'?'full':'folders';return 'pending'}
   return (me.created&&new Date(me.created)>=RELEASE)?'pending':'full';
 }
-let _bp=null;
+let _bp=null,_pp=null,regOk=true;
 function autoCheck(){if(_bp||!sb)return;_bp=setInterval(async()=>{try{const{data}=await sb.from('app_state').select('version').eq('id',1).single();if(data){clearInterval(_bp);location.reload()}}catch(e){}},6000)}
 function showBlocked(ac,reload){
   if(reload)autoCheck();
+  if(ac==='pending'&&!_pp&&sb)_pp=setInterval(async()=>{if(await loadRemote()){if(calcAccess()!=='pending'){clearInterval(_pp);_pp=null}render()}},8000);
   document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.':'The admin has removed your access.'}</p>${ac==='pending'?`<button class="btn" onclick="${reload?'location.reload()':'refresh()'}">⟳ Check again</button> `:''}<button class="dk" onclick="logout()">Logout</button></div>`;
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.'+(regOk?'':' Your request could not be sent automatically, please tell the admin to approve '+esc(me.email||'your account')+'.'):'The admin has removed your access.'}</p>${ac==='pending'?`<button class="btn" onclick="${reload?'location.reload()':'refresh()'}">⟳ Check again</button> `:''}<button class="dk" onclick="logout()">Logout</button></div>`;
 }
 function render(){
   try{shopClean()}catch(e){}
@@ -349,6 +350,16 @@ async function setUser(id,status,level){
   log('User '+status,(u.name||'')+(level?' ('+level+')':''));save();render();
 }
 function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to open the app data.'))return;setUser(id,'removed')}
+async function deleteUser(id){
+  if(!adm())return;
+  const u=((DB.users||{})[id])||(profList||[]).find(x=>x.id===id)||{},nm=u.name||u.full_name||u.email||'this user';
+  if(!confirm('DELETE account of '+nm+' permanently?\nTheir Gmail login is erased and they can register again as a new user.\n(To only block access, use Remove.)'))return;
+  const{error}=await sb.rpc('rx_delete_user',{p_id:id});
+  if(error){err=/function|schema cache|does not exist|could not find/i.test(error.message)?'Delete needs a ONE-TIME setup: run supabase-delete-user.sql in Supabase > SQL Editor, then try again.':'Delete failed: '+error.message;return render()}
+  if(!saving&&!pending)await loadRemote();
+  if(DB.users)delete DB.users[id];
+  log('User account deleted',nm);save();profList=null;render();
+}
 function usersP(){
   if(role!=='admin')return '<div class="warn">Admin only</div>';
   if(profList===null){profList=[];loadProfiles()}
@@ -364,7 +375,7 @@ function usersP(){
   const btns=r=>(r.st==='pending'||r.st==='removed'?`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`:(r.lv==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`)+` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
   return `<div class="row"><h2 style="flex:1;margin:0">${t('Users')} (${rows.length})</h2><button class="dk" onclick="profList=null;render()">⟳ Reload</button></div>
   <div class="card"><small class="g"><b>Folders only</b> = can enter only the Folders (notes). <b>Full access</b> = Dashboard, Training and Service too. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
-  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b>${r.email?`<br><small class="g">${esc(r.email)}</small>`:''}</div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
+  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b>${r.email?`<br><small class="g">${esc(r.email)}</small>`:''}</div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)} <button class="dk" style="background:#7f1d1d" onclick="deleteUser('${r.id}')">🗑 Delete account</button></div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
 }
 
 /* ---------- Folders (encrypted notepad) ---------- */
