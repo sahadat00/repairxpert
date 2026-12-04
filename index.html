@@ -114,6 +114,7 @@ async function expired(error){if(error&&/jwt|expired|401/i.test(String(error.mes
 async function loadRemote(){
   const{data,error}=await sb.from('app_state').select('data,version').eq('id',1).single();
   if(error&&await expired(error))return false;
+  if(error&&/coerce|0 rows/i.test(String(error.message||''))){showBlocked('pending',true);return false}
   if(error){document.getElementById('app').innerHTML='<div class="err">'+esc(error.message)+'</div>';return false}
   ver=data.version;DB=data.data&&data.data.c?data.data:emptyDB();return true;
 }
@@ -202,9 +203,9 @@ function calcAccess(){
   if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return e.level==='full'?'full':'folders';return 'pending'}
   return (me.created&&new Date(me.created)>=RELEASE)?'pending':'full';
 }
-function showBlocked(ac){
+function showBlocked(ac,reload){
   document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.':'The admin has removed your access.'}</p>${ac==='pending'?'<button class="btn" onclick="refresh()">⟳ Check again</button>':''}</div>`;
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.':'The admin has removed your access.'}</p>${ac==='pending'?`<button class="btn" onclick="${reload?'location.reload()':'refresh()'}">⟳ Check again</button> `:''}<button class="dk" onclick="logout()">Logout</button></div>`;
 }
 function render(){
   try{shopClean()}catch(e){}
