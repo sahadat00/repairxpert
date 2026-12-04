@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v32</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v33</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -141,11 +141,17 @@ async function start(u){
   const{data:p}=await sb.from('profiles').select('*').eq('id',u.id).single();
   me={name:(p&&p.full_name)||u.email,role:(p&&p.role)||'employee',id:u.id,email:u.email,created:u.created_at};role=me.role;
   if(!(await loadRemote()))return;
-  if(role!=='admin'&&!(DB.users&&DB.users[u.id])&&me.created&&new Date(me.created)>=RELEASE){DB.users=DB.users||{};DB.users[u.id]={id:u.id,name:me.name,email:u.email,status:'pending',level:'folders',created:today()};save()}
+  if(role!=='admin'&&me.created&&new Date(me.created)>=RELEASE){for(let i=0;i<3&&!(DB.users&&DB.users[u.id]);i++){DB.users=DB.users||{};DB.users[u.id]={id:u.id,name:me.name,email:u.email,status:'pending',level:'folders',created:today()};await quietSave()}}
   document.getElementById('who').textContent=me.name+' ('+role+')';
   document.getElementById('logoutBtn').style.display='';document.getElementById('refBtn').style.display='';
   render();startPoll();
 }
+async function quietSave(){
+  const{data,error}=await sb.from('app_state').update({data:DB,version:ver+1,updated_at:new Date().toISOString()}).eq('id',1).eq('version',ver).select('version');
+  if(!error&&data&&data.length){ver=data[0].version;return true}
+  await loadRemote();return false;
+}
+const pendingN=()=>Object.values(DB.users||{}).filter(e=>e.status==='pending').length;
 async function boot(){
   if(SB_URL.startsWith('PASTE')){
     document.getElementById('app').innerHTML=`<div class="card" style="max-width:420px;margin:30px auto"><h2>Connect database</h2><div class="form" style="grid-template-columns:1fr">${F('c_url','Supabase Project URL')}${F('c_key','Supabase anon key')}<button class="btn" onclick="saveCfg()">Save</button><button class="dk" onclick="demoMode()">Try demo (no database, nothing is saved)</button></div></div>`;return;
@@ -193,7 +199,7 @@ const live=()=>DB.tx.filter(x=>!x.void);const U=()=>(sec==='common'||sec==='home
 const sumTx=(type,from,to,u)=>live().filter(x=>x.type===type&&(!u||x.unit===u)&&(!from||x.date>=from)&&(!to||x.date<=to)).reduce((a,x)=>a+x.amt,0);
 const sum=(a,f)=>a.reduce((x,r)=>x+f(r),0);
 const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${t(x)}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}">${t('No data')}</td></tr>`}</table></div>`;
-const cd=(l,v,c)=>{if(c==='dark'&&/Net Profit|^Profit \(received\)/.test(l))c='gn';return `<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`};
+const cd=(l,v,c)=>{if((!c||c==='dark')&&/profit/i.test(l))c=/^\S+\s*-/.test(String(v))?'rd':'gn';return `<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`};
 
 function shopClean(){const ids=new Set();(DB.shops||[]).forEach(s=>s.items.forEach(i=>ids.add(i.id)));DB.tx.forEach(x=>{if(x.src&&ids.has(x.src)&&!x.void)x.void=true})}
 const RELEASE=new Date('2026-12-03T14:00:00Z');
@@ -217,7 +223,7 @@ function render(){
   if(ac==='folders')sec=null;
   const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName'),inF=!!fview;
   hb.style.display=(sec||inF)?'':'none';sn.style.display=(sec&&!inF)?'':'none';if(sec)sn.textContent=t(SECN[sec]);
-  document.getElementById('nav').innerHTML=(sec&&!inF?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}</button>`).join('');
+  document.getElementById('nav').innerHTML=(sec&&!inF?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}${k==='usrs'&&pendingN()?' ('+pendingN()+')':''}</button>`).join('');
   const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usrs:usersP};
   document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+(inF?folderP():sec?P[page]():homeP());err='';
 }
@@ -276,7 +282,7 @@ function monthDue(S,off){
   const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'),L=S.filter(x=>String(x.date).slice(0,7)===key&&x.due>0);
   return cd(MN[dt.getMonth()]+' '+dt.getFullYear()+' Admission Due'+(off===0?' (Running)':'')+' · '+L.length+' students',taka(sum(L,x=>x.due)),off<0?'rd':'');
 }
-function homeP(){return calcAccess()==='folders'?`<h2>${t('Home')}</h2>`+foldersBlock():homeCards()+foldersBlock()}
+function homeP(){const bn=(role==='admin'&&pendingN())?`<div class="warn">👥 ${pendingN()} user(s) waiting for approval. Admin Panel → Users</div>`:'';return bn+(calcAccess()==='folders'?`<h2>${t('Home')}</h2>`+foldersBlock():homeCards()+foldersBlock())}
 function secDash(uu){
   const d=today(),m=d.slice(0,7)+'-01',u=uu||sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
   const fin=cd(u==='training'?'Monthly Income (incl. Instrument Fee)':'Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),'dark')+cd('Employee Salary Due',taka(due),'rd');
@@ -332,33 +338,33 @@ function ovReport(full){
 }
 
 /* ---------- Users (admin) ---------- */
-function loadProfiles(){if(!sb)return;sb.from('profiles').select('*').then(({data})=>{profList=data||[];if(sec==='common'&&page==='usrs')render()}).catch(()=>{})}
+function loadProfiles(){if(!sb)return;(async()=>{try{if(!saving&&!pending)await loadRemote()}catch(e){}let d=[];try{const r=await sb.from('profiles').select('*');d=r.data||[]}catch(e){}profList=d;if(sec==='common'&&page==='usrs')render()})()}
 async function setUser(id,status,level){
   if(!adm())return;
-  const appr=status==='approved';
-  if(sb){const{error}=await sb.from('profiles').update({approved:appr}).eq('id',id);if(error){err='Could not update the user: '+error.message;return render()}}
+  if(!saving&&!pending)await loadRemote();
   DB.users=DB.users||{};
   const p=(profList||[]).find(x=>x.id===id)||{};
-  let u=DB.users[id];if(!u)u=DB.users[id]={id,name:p.full_name||id,email:p.email||'',created:today()};
+  let u=DB.users[id];if(!u)u=DB.users[id]={id,name:p.full_name||p.email||id,email:p.email||'',created:today()};
   u.status=status;if(level)u.level=level;if(!u.level)u.level='folders';
-  if(p.id)p.approved=appr;
   log('User '+status,(u.name||'')+(level?' ('+level+')':''));save();render();
 }
 function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to open the app data.'))return;setUser(id,'removed')}
 function usersP(){
   if(role!=='admin')return '<div class="warn">Admin only</div>';
   if(profList===null){profList=[];loadProfiles()}
-  const U2=DB.users||{};
-  const rows=(profList||[]).filter(p=>p.role!=='admin'&&p.id!==me.id).map(p=>{
-    const e=U2[p.id];let st,lv=e&&e.level;
-    if(e&&e.status==='removed')st='removed';else if(!p.approved)st='pending';else if(e&&e.status==='approved')st='approved';else{st='existing';lv='full'}
-    return{id:p.id,name:p.full_name||'-',st,lv}});
+  const U2=DB.users||{},M={};
+  (profList||[]).forEach(p=>{if(p.role!=='admin'&&p.id!==me.id)M[p.id]={id:p.id,name:p.full_name||p.email||'-',email:p.email||'',pc:p.created_at}});
+  Object.values(U2).forEach(e=>{if(e.id===me.id)return;const o=M[e.id]||{};M[e.id]=Object.assign(o,{id:e.id,name:e.name||o.name||'-',email:e.email||o.email||'',e})});
+  const rows=Object.values(M).map(r=>{const e=r.e;let st,lv=e&&e.level;
+    if(e)st=e.status==='removed'?'removed':e.status==='approved'?'approved':'pending';
+    else if(r.pc&&new Date(r.pc)>=RELEASE)st='pending';else{st='existing';lv='full'}
+    return Object.assign(r,{st,lv})});
   const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>ord[a.st]-ord[b.st]);
   const badge=r=>r.st==='pending'?'<span class="badge b0">⏳ Pending</span>':r.st==='removed'?'<span class="badge b3">✕ Removed</span>':`<span class="badge b2">✔ ${r.st==='existing'?'Existing':'Approved'} · ${r.lv==='full'?'Full access':'Folders only'}</span>`;
   const btns=r=>(r.st==='pending'||r.st==='removed'?`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`:(r.lv==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`)+` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
   return `<div class="row"><h2 style="flex:1;margin:0">${t('Users')} (${rows.length})</h2><button class="dk" onclick="profList=null;render()">⟳ Reload</button></div>
   <div class="card"><small class="g"><b>Folders only</b> = can enter only the Folders (notes). <b>Full access</b> = Dashboard, Training and Service too. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
-  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b></div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
+  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b>${r.email?`<br><small class="g">${esc(r.email)}</small>`:''}</div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
 }
 
 /* ---------- Folders (encrypted notepad) ---------- */
