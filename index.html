@@ -19,9 +19,8 @@ h2{margin:6px 0 12px}
 .card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:14px;margin-bottom:10px}
 .card.dark{background:#000;color:#fff;border-color:#000}
 .card.rd{background:#d71920;color:#fff;border-color:#d71920}
-.card.gn{background:#16a34a;color:#fff;border-color:#16a34a}.card.gn small{color:#dcfce7}
-.b4{background:#fecaca}.nt{white-space:pre-wrap;word-break:break-word;margin:4px 0 0;font-size:14px}
-.card small{color:#777;display:block}.card.dark small,.card.rd small{color:#ddd}
+.card.gr{background:#15803d;color:#fff;border-color:#15803d}
+.card small{color:#777;display:block}.card.dark small,.card.rd small,.card.gr small{color:#ddd}
 .card h3{margin:4px 0 0;font-size:21px}
 input,select,textarea{padding:8px;border:1px solid #ccc;border-radius:6px;width:100%;font-size:14px;background:#fff}
 .btn{background:#d71920;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;font-size:14px}
@@ -65,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v29</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v28</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -76,11 +75,9 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 const BN={'Dashboard':'ড্যাশবোর্ড','Students':'স্টুডেন্ট','Service Jobs':'সার্ভিস জব','Service Accounting':'সার্ভিস হিসাব','Employees':'কর্মচারী','Income':'আয়','Expenses':'খরচ','Inventory':'ইনভেন্টরি','Invoices':'ইনভয়েস','Reports':'রিপোর্ট','Users & Security':'ইউজার ও সিকিউরিটি',
 'Total Students':'মোট স্টুডেন্ট','Morning':'সকাল','Evening':'সন্ধ্যা','Total Student Fees':'মোট কোর্স ফি','Total Student Payments':'মোট জমা','Total Student Due':'মোট বকেয়া',"Today's Service Jobs":'আজকের সার্ভিস জব','Pending Jobs':'পেন্ডিং জব','Delivered Jobs':'ডেলিভারি হয়েছে','Monthly Income':'মাসিক আয়','Monthly Expenses':'মাসিক খরচ','Net Profit':'নিট লাভ','Employee Salary Due':'কর্মচারী বেতন বাকি','Customer Due':'কাস্টমার বাকি',
 'Name':'নাম','Phone':'ফোন','Address':'ঠিকানা','Batch':'ব্যাচ','Course Fee':'কোর্স ফি','Date':'তারিখ','Amount':'টাকা','Method':'মাধ্যম','Save':'সংরক্ষণ','Add Payment':'পেমেন্ট যোগ','Payment History':'পেমেন্ট হিস্টরি','Receipt':'রসিদ','Invoice':'ইনভয়েস','Print':'প্রিন্ট','Status':'স্ট্যাটাস','Technician':'টেকনিশিয়ান','Problem':'সমস্যা','Parts Cost':'পার্টস খরচ','Selling Price':'বিক্রয় মূল্য','Profit':'লাভ','Designation':'পদবী','Salary':'বেতন','Bonus':'বোনাস','Advance':'অগ্রিম','Remaining':'বাকি','Category':'ক্যাটাগরি','Description':'বিবরণ','Add':'যোগ করুন','Supplier':'সরবরাহকারী','Quantity':'পরিমাণ','Purchase Price':'ক্রয়মূল্য','Low Stock':'স্টক কম','Activity Log':'অ্যাক্টিভিটি লগ','Backup':'ব্যাকআপ','Restore':'রিস্টোর',
-'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Servicing':'সার্ভিসিং','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'মোট','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক'};
+'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Servicing':'সার্ভিসিং','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'মোট','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক','Users':'ইউজার','Folders':'ফোল্ডার','＋ Create Folder':'＋ ক্রিয়েট ফোল্ডার'};
 let lang='en',page='dash',role='admin',sec=null,unl={},jt='pending',rp='monthly',dm='',dq='',ry='',rmn='',shf=false,shx=null,sf=0,jf=0,ef=0,pf=0,ex=null,q='',bf='',dueOnly=false,bo=false,dbo=false,ee=null,txm='',bsel='',bopen=false,rop=false,roy='',rom='',err='';
-Object.assign(BN,{'Users':'ইউজার','Create Account':'অ্যাকাউন্ট তৈরি করুন','Login':'লগইন','Approve':'অ্যাপ্রুভ','Remove':'রিমুভ','Pending approval':'অনুমোদনের অপেক্ষায়','Approved':'অনুমোদিত','Folders':'ফোল্ডার','Create Folder':'ফোল্ডার তৈরি','Folder name':'ফোল্ডারের নাম','Folder password':'ফোল্ডারের পাসওয়ার্ড','Subject':'সাবজেক্ট','Note':'নোট','Add Note':'নোট যোগ','Open':'খুলুন','Close':'বন্ধ','Search notes':'নোট খুঁজুন','Net Profit':'নিট লাভ'});
 const t=k=>lang==='bn'&&BN[k]?BN[k]:k;
-const pcd=(l,v,n)=>cd(l,v,n>=0?'gn':'rd');
 const taka=n=>'৳ '+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -92,7 +89,7 @@ const STAT=['Received','In Progress','Ready for Delivery','Delivered'];
 const SN={training:[['dash','Dashboard'],['stu','Students'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 service:[['dash','Dashboard'],['job','Service Jobs'],['acc','Service Accounting'],['inv','Inventory'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 home:[['dash','Dashboard'],['dtr','Training'],['dsv','Servicing']],
-common:[['dash','Dashboard'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports'],['usm','Users'],['usr','Users & Security']]};
+common:[['dash','Dashboard'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports'],['usr','Users & Security'],['usl','Users'],['fld','＋ Create Folder']]};
 const SECN={training:'Training',service:'Service',common:'Admin Panel',home:'Dashboard',admin:'Admin Panel'};
 const adm=()=>{if(role!=='admin'){alert('Admin permission required');return false}return true};
 
@@ -120,10 +117,7 @@ async function loadRemote(){
   if(error){document.getElementById('app').innerHTML='<div class="err">'+esc(error.message)+'</div>';return false}
   ver=data.version;DB=data.data&&data.data.c?data.data:emptyDB();return true;
 }
-async function refresh(){
-  if(role==='pending'||role==='user'||!['admin','employee'].includes(role)){const{data:{session}}=await sb.auth.getSession();if(session)return start(session.user);return}
-  if(await loadRemote()){render();setSync('updated ✔')}
-}
+async function refresh(){if(role==='user'){FLl=false;render();return}if(await loadRemote()){render();setSync('updated ✔')}}
 function startPoll(){setInterval(async()=>{
   if(saving||pending)return;const a=document.activeElement;if(a&&['INPUT','SELECT'].includes(a.tagName))return;
   const{data}=await sb.from('app_state').select('version').eq('id',1).single();
@@ -131,31 +125,31 @@ function startPoll(){setInterval(async()=>{
 },30000)}
 function showLogin(sg){
   document.getElementById('nav').innerHTML='';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:360px;margin:30px auto"><h2><span class="red">Repair</span> Xpert</h2><div class="form" style="grid-template-columns:1fr">${sg?F('l_name','Name'):''}${F('l_email','Gmail / Email','email')}${F('l_pw','Password','password')}<button class="btn" onclick="auth(${sg?1:0})">${sg?t('Create Account'):t('Login')}</button>${sg?'':`<button class="dk" style="padding:9px 14px;font-size:14px" onclick="showLogin(1)">+ ${t('Create Account')}</button>`}</div>${sg?`<p><a href="#" onclick="showLogin(0);return false">${lang==='bn'?'অ্যাকাউন্ট আছে? লগইন':'Have an account? Login'}</a></p><small class="g">${lang==='bn'?'অ্যাকাউন্ট তৈরির পর অ্যাডমিন অ্যাপ্রুভ করলে তবেই ঢুকতে পারবেন।':'After creating an account, the admin must approve it before you can enter.'}</small>`:''}<div id="lmsg"></div></div>`;
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:360px;margin:30px auto"><h2><span class="red">Repair</span> Xpert</h2><div class="form" style="grid-template-columns:1fr">${sg?F('l_name','Name'):''}${F('l_email','Email (Gmail)','email')}${F('l_pw','Password','password')}<button class="btn" onclick="auth(${sg?1:0})">${sg?'Create Account':'Login'}</button><button class="dk" onclick="showLogin(${sg?0:1})">${sg?'‹ Back to Login':'＋ Create Account'}</button></div>${sg?'<small class="g">After you create the account, the admin must approve it before you can login.</small>':''}<div id="lmsg"></div></div>`;
+}
+function showPending(){
+  document.getElementById('nav').innerHTML='';
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto"><h2>⏳ Waiting for approval</h2><p>Your account is created. The admin has to approve it first.</p><button class="btn" onclick="location.reload()">Check again</button> <button class="dk" onclick="logout()">Logout</button></div>`;
 }
 function lmsg(m){const e=document.getElementById('lmsg');if(e)e.innerHTML='<div class="err">'+esc(m)+'</div>'}
 async function auth(sg){
   const em=g('l_email'),pw=g('l_pw');
   const r=sg?await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:g('l_name')}}}):await sb.auth.signInWithPassword({email:em,password:pw});
   if(r.error)return lmsg(r.error.message);
-  if(!r.data.session)return lmsg(sg?'Account created. Confirm your email (if asked), then login. The admin must approve it too.':'Login failed');
+  if(!r.data.session){await sb.auth.signOut();showLogin(0);return lmsg('Account created. Wait for admin approval (confirm your email first if asked), then login.')}
   await start(r.data.user);
 }
 async function logout(){await sb.auth.signOut();location.reload()}
 async function start(u){
   const{data:p}=await sb.from('profiles').select('*').eq('id',u.id).single();
-  me={id:u.id,email:u.email,name:(p&&p.full_name)||u.email,role:(p&&p.role)||'pending'};role=me.role;
-  document.getElementById('who').textContent=me.name+' ('+(role==='pending'?'pending':role)+')';
-  document.getElementById('logoutBtn').style.display='';document.getElementById('refBtn').style.display='';
-  FL=null;fo=null;fkey=null;fpw=null;
-  if(!['admin','employee','user'].includes(role)){DB=emptyDB();return showPending()}
-  if(role==='user'){DB=emptyDB();return render()}
+  me={id:u.id,name:(p&&p.full_name)||u.email,role:(p&&p.role)||'employee'};role=me.role;
+  document.getElementById('who').textContent=me.name+' ('+(role==='user'?'user':role)+')';
+  document.getElementById('logoutBtn').style.display='';
+  if(role!=='admin'&&!(p&&p.approved===true))return showPending();
+  document.getElementById('refBtn').style.display='';
+  if(role==='user'){DB=emptyDB();sec=null;render();return}
   if(!(await loadRemote()))return;
   render();startPoll();
-}
-function showPending(){
-  document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto"><h2>⏳ ${t('Pending approval')}</h2><p>${lang==='bn'?'আপনার অ্যাকাউন্ট তৈরি হয়েছে। অ্যাডমিন অ্যাপ্রুভ করলে আপনি ঢুকতে পারবেন।':'Your account is created. You can enter once the admin approves it.'}</p><div class="row"><button class="btn" onclick="refresh()">⟳ ${lang==='bn'?'আবার চেক করুন':'Check again'}</button><button class="dk" onclick="logout()">Logout</button></div></div>`;
 }
 async function boot(){
   if(SB_URL.startsWith('PASTE')){
@@ -204,19 +198,16 @@ const live=()=>DB.tx.filter(x=>!x.void);const U=()=>(sec==='common'||sec==='home
 const sumTx=(type,from,to,u)=>live().filter(x=>x.type===type&&(!u||x.unit===u)&&(!from||x.date>=from)&&(!to||x.date<=to)).reduce((a,x)=>a+x.amt,0);
 const sum=(a,f)=>a.reduce((x,r)=>x+f(r),0);
 const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${t(x)}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}">${t('No data')}</td></tr>`}</table></div>`;
-const cd=(l,v,c)=>`<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`;
+const cd=(l,v,c)=>{if(c==='dark'&&/profit/i.test(l))c='gr';return `<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`};
 
 function shopClean(){const ids=new Set();(DB.shops||[]).forEach(s=>s.items.forEach(i=>ids.add(i.id)));DB.tx.forEach(x=>{if(x.src&&ids.has(x.src)&&!x.void)x.void=true})}
 function render(){
-  if(role==='user'){
-    document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
-    document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+fldP();err='';return;
-  }
   try{shopClean()}catch(e){}
+  if(role==='user'){document.getElementById('nav').innerHTML='';document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+foldersP();err='';return}
   const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName');
   hb.style.display=sec?'':'none';sn.style.display=sec?'':'none';if(sec)sn.textContent=t(SECN[sec]);
   document.getElementById('nav').innerHTML=(sec?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}</button>`).join('');
-  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usm:usmP};
+  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usl:usersP,fld:foldersP};
   document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+(sec?P[page]():homeP());err='';
 }
 function goHome(){sec=null;unl={};page='dash';ex=null;render()}
@@ -266,7 +257,7 @@ function homeP(){
   <div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#0e7490,#1d4ed8);color:#fff;border:0" onclick="enter('home')"><h3 style="font-size:26px">📊 ${t('Dashboard')}</h3><p>${t('Monthly Income')} · ${t('Monthly Expenses')} · ${t('Net Profit')}</p><small>${DB.locks&&DB.locks.home?'🔒 Password protected':''}</small></div>
   <div class="card rd" style="cursor:pointer;padding:22px" onclick="enter('training')"><h3 style="font-size:26px">🎓 ${t('Training')}</h3></div>
   <div class="card dark" style="cursor:pointer;padding:22px" onclick="enter('service')"><h3 style="font-size:26px">🔧 ${t('Service')}</h3></div></div>
-  <div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;border:0;margin-top:12px" onclick="enter('common')"><h3 style="font-size:26px">⚙ Admin Panel</h3><small>${DB.locks&&DB.locks.admin?'🔒 Password protected':''}</small></div>${fldP()}`;
+  <div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;border:0;margin-top:12px" onclick="enter('common')"><h3 style="font-size:26px">⚙ Admin Panel</h3><small>${DB.locks&&DB.locks.admin?'🔒 Password protected':''}</small></div>`;
 }
 function monthDue(S,off){
   const y=+today().slice(0,4),mo=+today().slice(5,7)-1+off,dt=new Date(y,mo,1);
@@ -275,15 +266,11 @@ function monthDue(S,off){
 }
 function secDash(uu){
   const d=today(),m=d.slice(0,7)+'-01',u=uu||sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
-  const fin=cd('Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+pcd('Net Profit',taka(inc-exp),inc-exp)+cd('Employee Salary Due',taka(due),'rd');
-  if(u==='training'){
-    const S=DB.stu.map(sSum);
-    const finT=pcd('Net Profit',taka(inc-exp),inc-exp)+cd('Monthly Expenses',taka(exp),'dark')+cd('Monthly Income',taka(inc))+cd('Employee Salary Due',taka(due),'rd');
-    const head=`<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}`;
-    if(bsel)return head+batchDash(bsel)+`<hr><h3>📅 ${monthLabel(today().slice(0,7))} <small class="g">(${lang==='bn'?'চলতি মাস':'current month'})</small></h3><div class="grid">${finT}</div>`;
-    return head+`<div class="grid">${finT}${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}</div>`;
-  }
-  const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs (This Month)',J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d).length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${pcd('Profit (This Month)',taka(sum(J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d),jProfit)),1)}${fin}</div>`;
+  const fin=cd('Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),inc-exp>=0?'gr':'rd')+cd('Employee Salary Due',taka(due),'rd');
+  if(u==='training'){const S=DB.stu.map(sSum),H=`<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}`,FM=`<div class="grid">${fin}</div>`;
+    if(bsel)return H+batchDash(bsel)+'<hr><h3>📅 '+monthLabel(today().slice(0,7))+' <small class="g">('+(lang==='bn'?'চলতি মাস':'current month')+')</small></h3>'+FM;
+    return H+FM+`<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}</div>`}
+  const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs (This Month)',J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d).length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${cd('Profit (This Month)',taka(sum(J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d),jProfit)))}${fin}</div>`;
 }
 
 /* ---------- Month / Batch helpers ---------- */
@@ -306,9 +293,8 @@ function batchDash(b){
   const sm=S.map(x=>String(x.date||'').slice(0,7)).filter(Boolean).sort()[0]||today().slice(0,7),mi2=sumTx('income',sm+'-01',sm+'-31','training'),me2=sumTx('expense',sm+'-01',sm+'-31','training');
   const man=live().filter(x=>x.unit==='training'&&!x.src&&String(x.batch||'').trim()===b);
   const mi=sum(man.filter(x=>x.type==='income'),x=>x.amt),got=sum(S,s=>s.total);
-  return `<h3>📁 Batch ${esc(b)}</h3>
-  <h3 style="margin-top:10px">📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${pcd('Net Profit',taka(mi2-me2),mi2-me2)}${cd('Monthly Expenses',taka(me2),'dark')}${cd('Monthly Income',taka(mi2))}</div>
-  <div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${pcd('Profit (received)',taka(got+mi),got+mi)}</div>
+  return `  <h3>📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${cd('Monthly Income',taka(mi2))}${cd('Monthly Expenses',taka(me2))}${cd('Net Profit',taka(mi2-me2),mi2-me2>=0?'gr':'rd')}</div>
+  <h3 style="margin-top:14px">📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
   ${tbl(['ID','Name','Phone','Fee','Paid','Due'],S.map(s=>[esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),'<b style="color:#d71920">'+taka(s.due)+'</b>']))}`;
 }
 function yearsList(){
@@ -324,13 +310,13 @@ function ovReport(full){
   const spIn=sum(DB.sp.filter(p=>p.date>=f&&p.date<=to),p=>p.amt);
   const bd=(txt,c)=>`<div style="margin:16px 0 8px"><span class="badge" style="background:${c};color:#fff;font-size:14px;padding:4px 14px">${txt}</span></div>`;
   const tI=sumTx('income',f,to),tE=sumTx('expense',f,to),tN=tI-tE;
-  const totalHtml=`${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Income',taka(tI))}${cd('Expense',taka(tE))}${pcd('Total Net Profit',taka(tN),tN)}</div>`;
+  const totalHtml=`${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Income',taka(tI))}${cd('Expense',taka(tE))}${cd('Total Net Profit',taka(tN),tN>=0?'dark':'rd')}</div>`;
   if(!full)return `<p style="margin:0"><b>${MN[+m-1]} ${y}</b></p>`+totalHtml;
   return `<h3 style="margin:0">📑 ${t('Reports')}</h3>
   <div class="form noprint" style="margin:10px 0"><div><label>${lang==='bn'?'বছর':'Year'}</label><select onchange="roy=this.value;render()">${yearsList().map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}</option>`).join('')}</select></div><div><label>${lang==='bn'?'মাস':'Month'}</label><select onchange="rom=this.value;render()"><option value="">Yearly (whole year)</option>${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${rom===v?'selected':''}>${n}</option>`}).join('')}</select></div></div>
   <p><b>${m?MN[+m-1]+' ':''}${y}</b> (${f} → ${to})</p>
-  ${bd('🎓 Training','#16a34a')}<div class="grid">${cd('Income',taka(tr.i))}${cd('Expense',taka(tr.e))}${pcd('Net Profit',taka(tr.n),tr.n)}${cd('Salary Paid',taka(tr.sl))}${cd('New Admissions',newS.length)}${cd('Total Student Fees',taka(sum(newS,s=>s.fee)))}${cd('Student payments received',taka(spIn))}${cd('Instrument Fee',taka(sum(DB.sp.filter(p=>p.kind==='Instrument'&&p.date>=f&&p.date<=to),p=>p.amt)))}${cd('Total Student Due',taka(sum(newS,s=>s.due)),'rd')}</div>
-  ${bd('🔧 Service','#16a34a')}<div class="grid">${cd('Income',taka(sv.i))}${cd('Expense',taka(sv.e))}${pcd('Net Profit',taka(sv.n),sv.n)}${cd('Salary Paid',taka(sv.sl))}${cd('Jobs Received',jr.length)}${cd('Delivered Jobs',jd.length)}${pcd('Profit (delivered jobs)',taka(sum(jd,jProfit)),sum(jd,jProfit))}${cd('Customer Due (all time)',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
+  ${bd('🎓 Training','#16a34a')}<div class="grid">${cd('Income',taka(tr.i))}${cd('Expense',taka(tr.e))}${cd('Net Profit',taka(tr.n),tr.n>=0?'dark':'rd')}${cd('Salary Paid',taka(tr.sl))}${cd('New Admissions',newS.length)}${cd('Total Student Fees',taka(sum(newS,s=>s.fee)))}${cd('Student payments received',taka(spIn))}${cd('Instrument Fee',taka(sum(DB.sp.filter(p=>p.kind==='Instrument'&&p.date>=f&&p.date<=to),p=>p.amt)))}${cd('Total Student Due',taka(sum(newS,s=>s.due)),'rd')}</div>
+  ${bd('🔧 Service','#16a34a')}<div class="grid">${cd('Income',taka(sv.i))}${cd('Expense',taka(sv.e))}${cd('Net Profit',taka(sv.n),sv.n>=0?'dark':'rd')}${cd('Salary Paid',taka(sv.sl))}${cd('Jobs Received',jr.length)}${cd('Delivered Jobs',jd.length)}${cd('Profit (delivered jobs)',taka(sum(jd,jProfit)))}${cd('Customer Due (all time)',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
   ${totalHtml}`;
 }
 function keep(){const el=document.getElementById('q'),p=el.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
@@ -489,7 +475,7 @@ function addJP(id){
 function accP(){
   const d=today(),cm=curM(),JA=DB.jobs,J=JA.filter(j=>inM(j.date,cm)),techs=[...new Set(J.map(j=>j.tech))];
   return `<h2>${t('Service Accounting')} <small class="g">(${monthLabel(cm)})</small></h2>${monthSel()}<div class="grid">${cd('Daily Received Jobs',J.filter(j=>j.date===d).length,'dark')}${cd('Daily Delivered Jobs',J.filter(j=>j.delivered===d).length)}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}
-  ${cd('Selling Price',taka(sum(J,j=>j.price)))}${cd('Parts Cost',taka(sum(J,pc)))}${cd('Additional Expense',taka(sum(J,j=>j.extra)))}${pcd('Profit',taka(sum(J,jProfit)),sum(J,jProfit))}${cd('Customer Due (all time)',taka(sum(JA,j=>Math.max(jDue(j),0))),'rd')}</div>
+  ${cd('Selling Price',taka(sum(J,j=>j.price)))}${cd('Parts Cost',taka(sum(J,pc)))}${cd('Additional Expense',taka(sum(J,j=>j.extra)))}${cd('Profit',taka(sum(J,jProfit)),'dark')}${cd('Customer Due (all time)',taka(sum(JA,j=>Math.max(jDue(j),0))),'rd')}</div>
   <h3>Technician-wise Report</h3>${tbl(['Technician','Jobs','Delivered','Selling Price','Parts Cost','Additional Expense','Profit'],techs.map(n=>{const x=J.filter(j=>j.tech===n);return[esc(n),x.length,x.filter(j=>j.status==='Delivered').length,taka(sum(x,j=>j.price)),taka(sum(x,pc)),taka(sum(x,j=>j.extra)),`<b>${taka(sum(x,jProfit))}</b>`]}))}
   <h3 style="margin-top:16px">Customer Payment History</h3>${tbl(['Date','Receipt','Job','Name','Method','Amount'],JA.flatMap(j=>j.pays.filter(p=>inM(p.date,cm)).map(p=>[p.date,p.no,j.no,esc(j.cname),p.method,taka(p.amt)])))}`;
 }
@@ -740,7 +726,7 @@ function dueP(){
   const by=(type)=>{const c={};L.filter(x=>x.type===type).forEach(x=>c[x.cat]=(c[x.cat]||0)+x.amt);return Object.entries(c).map(([k,v])=>[k,taka(v)])};
   const S=DB.stu.map(sSum),J=DB.jobs,jd=J.filter(j=>j.delivered&&j.delivered>=f&&j.delivered<=to);
   return `<div class="row noprint"><h2 style="flex:1;margin:0">${t('Reports')}</h2>${repTabs()}${repPick()}<button class="dk" onclick="csv()">${t('Export CSV (Excel)')}</button><button class="dk" onclick="reportDoc()">PDF / ${t('Print')}</button></div>
-  <p><b>${f}</b> → <b>${to}</b> (Asia/Dhaka)</p><div class="grid">${cd('Income',taka(inc))}${cd('Expense',taka(exp))}${pcd('Profit & Loss',taka(inc-exp),inc-exp)}</div>
+  <p><b>${f}</b> → <b>${to}</b> (Asia/Dhaka)</p><div class="grid">${cd('Income',taka(inc))}${cd('Expense',taka(exp))}${cd('Profit & Loss',taka(inc-exp),inc-exp>=0?'dark':'rd')}</div>
   <h3>Income</h3>${tbl(['Category','Amount'],by('income'))}<h3 style="margin-top:14px">Expense</h3>${tbl(['Category','Amount'],by('expense'))}
   ${U()==='service'?'':'<h3 style="margin-top:14px">Student Report</h3>'}${U()==='service'?'':tbl(['New admissions','Total students','Total fees','Total paid','Total due'],[[S.filter(s=>s.date>=f&&s.date<=to).length,S.length,taka(sum(S,s=>s.fee)),taka(sum(S,s=>s.total)),taka(sum(S,s=>s.due))]])}
   ${U()==='training'?'':'<h3 style="margin-top:14px">Service Report</h3>'}${U()==='training'?'':tbl(['Received','Delivered','Pending','Profit (delivered)'],[[J.filter(j=>j.date>=f&&j.date<=to).length,jd.length,J.filter(j=>j.status!=='Delivered').length,taka(sum(jd,jProfit))]])}
@@ -764,116 +750,43 @@ function backup(){if(!adm())return;const a=document.createElement('a');a.href=UR
 function restore(f){if(!adm()||!f)return;const r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);log('Data restored');render()}catch(e){err='Invalid backup file';render()}};r.readAsText(f)}
 function resetDemo(){if(!adm())return;if(DB.tx.length||DB.stu.length||DB.jobs.length||DB.emps.length){alert('System is not empty. Sample data can only be loaded into an empty system.');return}if(confirm('Load sample data?')){seed();render()}}
 
-
-/* ---------- Users approval (Admin Panel -> Users) ---------- */
+/* ---------- Users (approval) ---------- */
 let UL=null,ULl=false;
-async function loadUsers(){
-  ULl=true;const{data,error}=await sb.from('profiles').select('*');
-  if(error){err='Could not load users: '+error.message;UL=[]}else UL=data||[];
-  ULl=false;render();
-}
-function usmP(){
+async function loadUsers(){ULl=true;if(DEMO){UL=[];return render()}const{data,error}=await sb.rpc('rx_list_users');if(error)err='Users: '+error.message+' (run supabase-setup.sql first)';UL=data||[];render()}
+function usersP(){
   if(role!=='admin')return '<div class="warn">Admin only</div>';
-  if(DEMO||!sb)return '<div class="warn">Not available in demo mode</div>';
-  if(UL===null&&!ULl)loadUsers();
-  const L=(UL||[]).slice().sort((a,b)=>(a.role==='pending'?0:1)-(b.role==='pending'?0:1)||String(a.full_name||'').localeCompare(String(b.full_name||'')));
-  const st=r=>r==='pending'?`<span class="badge b0">${t('Pending approval')}</span>`:r==='user'?`<span class="badge b2">${t('Approved')}</span>`:`<span class="badge b1">${esc(r)}</span>`;
-  return `<div class="row"><h2 style="flex:1;margin:0">👥 ${t('Users')} (${L.length})</h2><button class="dk" onclick="UL=null;render()">⟳</button></div>
-  <small class="g">${lang==='bn'?'অ্যাপ্রুভ করা ইউজার শুধু ফোল্ডার/নোট দেখতে পারবে। ট্রেনিং, ড্যাশবোর্ড, সার্ভিস, অ্যাডমিন প্যানেল দেখতে পারবে না।':'Approved users can only use Folders/Notes. They cannot open Training, Dashboard, Servicing or the Admin Panel.'}</small>`+
-  (UL===null?'<p>Loading...</p>':tbl(['Name','Email','Status',''],L.map(p=>[esc(p.full_name||'-'),esc(p.email||'-'),st(p.role),
-   p.role==='pending'?`<button class="btn" style="padding:5px 10px" onclick="approveUser('${p.id}')">✔ ${t('Approve')}</button> <button class="dk" style="background:#d71920" onclick="removeUser('${p.id}')">🗑 ${t('Remove')}</button>`:
-   p.role==='user'?`<button class="dk" style="background:#d71920" onclick="removeUser('${p.id}')">🗑 ${t('Remove')}</button>`:''])));
+  if(!ULl)loadUsers();
+  const L=UL||[],pend=L.filter(u=>!u.approved);
+  const st=u=>!u.approved?'Pending':u.role==='admin'?'Admin':u.role==='user'?'User (folders only)':'Employee';
+  const act=u=>u.role==='admin'?'':(!u.approved?`<button class="btn" onclick="apprUser('${u.id}','user')">Approve</button> `:u.role==='user'?`<button class="dk" onclick="apprUser('${u.id}','employee')">Make Employee</button> `:`<button class="dk" onclick="apprUser('${u.id}','user')">Folders only</button> `)+`<button class="dk" style="background:#d71920" onclick="rmUser('${u.id}')">Remove</button>`;
+  return `<h2>👥 ${t('Users')}</h2>${pend.length?`<div class="warn">${pend.length} user(s) waiting for approval</div>`:''}<small class="g">An approved "User" can open only the Folders page. Not Dashboard, Training, Service or Admin Panel.</small>`+tbl(['Name','Email','Status','Action'],L.map(u=>[esc(u.full_name||'-'),esc(u.email||''),`<span class="badge ${u.approved?'b2':'b0'}">${st(u)}</span>`,act(u)]));
 }
-async function approveUser(id){
-  if(!adm())return;const{error}=await sb.from('profiles').update({role:'user'}).eq('id',id);
-  if(error)err='Approve failed: '+error.message;UL=null;render();
-}
-async function removeUser(id){
-  if(!adm()||!confirm('Remove this user? They will not be able to login.'))return;
-  let r=await sb.rpc('remove_user',{uid:id});
-  if(r.error){r=await sb.from('profiles').delete().eq('id',id)}
-  if(r.error)err='Remove failed: '+r.error.message;UL=null;render();
-}
+async function apprUser(id,r){if(!adm())return;if(r==='employee'&&!confirm('Employee can access Training, Service and Dashboard data. Continue?'))return;const{error}=await sb.rpc('rx_approve_user',{p_id:id,p_role:r});if(error)err=error.message;ULl=false;render()}
+async function rmUser(id){if(!adm())return;const u=(UL||[]).find(x=>x.id===id);if(!confirm('Remove '+(u?u.full_name||u.email:'user')+'?'))return;const{error}=await sb.rpc('rx_remove_user',{p_id:id});if(error)err=error.message;ULl=false;render()}
 
-/* ---------- Folders + Notepad (password protected, notes encrypted in browser) ---------- */
-let FL=null,FLl=false,fo=null,fkey=null,fver=0,fnotes=[],fpw=null,fcr=false,fnedit=null,fq='',fmsg='';
-const b64=a=>{let s='';new Uint8Array(a).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
-const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function fKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(salt),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function fEnc(key,o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));return b64(iv)+'.'+b64(ct)}
-async function fDec(key,s){const[i,c]=s.split('.');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(i)},key,ub64(c));return JSON.parse(new TextDecoder().decode(pt))}
-async function loadFolders(){
-  FLl=true;const{data,error}=await sb.from('user_folders').select('id,owner,owner_name,name,created_at').order('created_at',{ascending:false});
-  if(error){FL=[];fmsg='Folders: '+error.message+' (run supabase-setup.sql once in Supabase)'}else{FL=data||[];fmsg=''}
-  FLl=false;render();
+/* ---------- Folders + private notepad ---------- */
+let FL=[],FLl=false,fOpen=null,fAsk=null,fPw='',fNotes=[],fEd=null,fNew=false;
+const noDemo=()=>{if(DEMO){err='Folders need the database (not available in demo mode)';render();return true}return false};
+async function loadFolders(){FLl=true;if(DEMO){FL=[];return render()}const{data,error}=await sb.rpc('rx_list_folders');if(error)err='Folders: '+error.message+' (run supabase-setup.sql first)';FL=data||[];render()}
+function foldersP(){
+  if(!FLl)loadFolders();
+  if(fOpen)return folderView(FL.find(x=>x.id===fOpen));
+  if(fAsk){const f=FL.find(x=>x.id===fAsk);return `<div class="card" style="max-width:360px;margin:20px auto"><h3>🔒 ${esc(f?f.name:'')}</h3><div class="form" style="grid-template-columns:1fr"><div><label>${t('Password')}</label><input id="fo_pw" type="password" onkeydown="if(event.key==='Enter')openFolder()"></div><button class="btn" onclick="openFolder()">${t('Enter')}</button><button class="dk" onclick="fAsk=null;render()">${t('Cancel')}</button></div></div>`}
+  let h=`<div class="row"><h2 style="margin:0;flex:1">📁 ${t('Folders')}</h2><button class="btn" style="padding:4px 18px;font-size:22px;line-height:1.2" onclick="fNew=!fNew;render()">${fNew?'×':'+'}</button></div>`;
+  if(fNew)h+=`<div class="card"><b>Create Folder</b><div class="form" style="margin-top:8px">${F('fl_name','Folder name')}${F('fl_pw','Folder password (min 4)','password')}<button class="btn" onclick="mkFolder()">Create Folder</button></div></div>`;
+  return h+(FL.map(f=>{const mine=f.owner===me.id;return `<div class="card"><div class="top" onclick="fAsk='${f.id}';render()"><div><b>📁 ${esc(f.name)}</b><br><small class="g">${esc(f.owner_name||'')}${mine?' · you':''} 🔒</small></div><span>Open ›</span></div>${(mine||role==='admin')?`<p style="margin:8px 0 0"><button class="dk" style="background:#d71920" onclick="rmFolder('${f.id}')">🗑 Delete folder</button></p>`:''}</div>`}).join('')||`<p class="g">${t('No data')}</p>`);
 }
-function fldP(){
-  const bn=lang==='bn';
-  if(DEMO||!sb)return `<div class="card" style="margin-top:12px"><b>📁 ${t('Folders')}</b><br><small class="g">Not available in demo mode</small></div>`;
-  if(FL===null&&!FLl)loadFolders();
-  let h=`<div class="row" style="margin:16px 0 8px"><h3 style="margin:0;flex:1">📁 ${t('Folders')} <small class="g">(${t('Create Folder')})</small></h3><button class="btn" style="padding:4px 18px;font-size:22px;line-height:1.2" onclick="fcr=!fcr;render()">${fcr?'×':'+'}</button></div>`;
-  if(fmsg)h+=`<div class="err">${esc(fmsg)}</div>`;
-  if(fcr)h+=`<div class="card"><div class="form">${F('fn_name','Folder name')}${F('fn_pw','Folder password','password')}<button class="btn" onclick="createFolder()">${t('Create Folder')}</button></div><small class="g">${bn?'পাসওয়ার্ড ভুলে গেলে ফোল্ডারের নোট আর পাওয়া যাবে না। কমপক্ষে ৪ অক্ষর দিন।':'If the password is forgotten the notes cannot be recovered. Use at least 4 characters.'}</small></div>`;
-  if(FL===null)return h+'<p class="g">Loading...</p>';
-  if(!FL.length)h+=`<p class="g">${t('No data')}</p>`;
-  FL.forEach(f=>{
-    const open=fo===f.id,mine=f.owner===me.id,canDel=mine||role==='admin';
-    h+=`<div class="card"><div class="top" onclick="${open?'closeFolder()':`fpw='${f.id}';fo=null;fmsg='';render()`}"><div><b>📁 ${esc(f.name)}</b> ${open?'🔓':'🔒'}<br><small class="g">${esc(f.owner_name||'')}${mine?' (you)':''}</small></div><div class="dk" style="align-self:center">${open?t('Close'):t('Open')}</div></div>`;
-    if(fpw===f.id&&!open)h+=`<hr><div class="form">${F('fo_pw','Folder password','password')}<button class="btn" onclick="openFolder('${f.id}')">${t('Open')}</button></div>`;
-    if(open)h+=folderBody(f,canDel);
-    h+='</div>';
-  });
-  return h;
+function folderView(f){
+  const e=fEd&&fNotes.find(n=>n.id===fEd);
+  return `<div class="row"><button class="dk" onclick="closeFolder()">‹ Back</button><h2 style="margin:0">📁 ${esc(f?f.name:'')}</h2></div><div class="card"><b>${e?'✎ Edit note':'New note'}</b><div style="margin-top:8px"><label>Subject</label><input id="nt_s" value="${esc(e?e.s:'')}"><label style="margin-top:8px">Note</label><textarea id="nt_b" rows="5">${esc(e?e.b:'')}</textarea><div class="row" style="margin-top:8px"><button class="btn" onclick="saveNote()">${e?'Update':'Save note'}</button>${e?'<button class="dk" onclick="fEd=null;render()">Cancel</button>':''}</div></div></div>`+(fNotes.slice().reverse().map(n=>`<div class="card"><div class="row" style="margin:0"><b style="flex:1">${esc(n.s)}</b><small class="g">${esc(n.d||'')}</small></div><div style="white-space:pre-wrap;margin:6px 0">${esc(n.b)}</div><button class="dk" onclick="fEd='${n.id}';render()">✎</button> <button class="dk" style="background:#d71920" onclick="delNote('${n.id}')">🗑</button></div>`).join('')||`<p class="g">${t('No data')}</p>`);
 }
-function folderBody(f,canDel){
-  const bn=lang==='bn',q=fq.trim().toLowerCase(),L=fnotes.filter(n=>!q||(n.s+' '+n.b).toLowerCase().includes(q));
-  let h=`<hr><div class="card" style="background:#fafafa"><div class="form" style="grid-template-columns:1fr">${F('fn_sub','Subject')}<div><label>${t('Note')}</label><textarea id="fn_note" rows="4"></textarea></div><button class="btn" onclick="addNote()">+ ${t('Add Note')}</button></div></div>`;
-  h+=`<div class="row"><input id="fn_q" style="max-width:240px" placeholder="🔍 ${t('Search notes')}" value="${esc(fq)}" oninput="fq=this.value;fkeep()"><small class="g">${fnotes.length} ${bn?'টি নোট':'note(s)'}</small></div>`;
-  h+=L.map(n=>fnedit===n.id?`<div class="card"><div class="form" style="grid-template-columns:1fr">${F('fe_sub','Subject','text',n.s)}<div><label>${t('Note')}</label><textarea id="fe_note" rows="4">${esc(n.b)}</textarea></div><div class="row"><button class="btn" onclick="saveNote('${n.id}')">${t('Save')}</button><button class="dk" onclick="fnedit=null;render()">Cancel</button></div></div></div>`:
-   `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(n.s||'-')}</b><span style="white-space:nowrap"><button class="dk" onclick="fnedit='${n.id}';render()">✎</button> <button class="dk" style="background:#d71920" onclick="delNote('${n.id}')">🗑</button></span></div><small class="g">${esc(n.d)}</small><div class="nt">${esc(n.b)}</div></div>`).join('')||`<p class="g">${t('No data')}</p>`;
-  if(canDel)h+=`<p style="margin:8px 0 0"><button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delFolder('${f.id}')">🗑 Delete folder</button></p>`;
-  return h;
-}
-function fkeep(){const el=document.getElementById('fn_q'),p=el?el.selectionStart:0;render();const n=document.getElementById('fn_q');if(n){n.focus();n.setSelectionRange(p,p)}}
-async function createFolder(){
-  const n=g('fn_name').trim(),pw=g('fn_pw');
-  if(!n){err='Folder name is required';return render()}
-  if(pw.length<4){err='Folder password must be at least 4 characters';return render()}
-  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),key=await fKey(pw,salt);
-  const{data,error}=await sb.from('user_folders').insert({owner:me.id,owner_name:me.name,name:n,salt,chk:await fEnc(key,{ok:1}),data:await fEnc(key,{notes:[]})}).select('id').single();
-  if(error){err='Create failed: '+error.message;return render()}
-  fcr=false;fo=data.id;fkey=key;fver=1;fnotes=[];fpw=null;FL=null;render();
-}
-async function openFolder(id){
-  const pw=g('fo_pw');if(!pw)return;
-  const{data,error}=await sb.from('user_folders').select('salt,chk,data,version').eq('id',id).single();
-  if(error){err=error.message;return render()}
-  try{
-    const key=await fKey(pw,data.salt);await fDec(key,data.chk);
-    fnotes=(await fDec(key,data.data)).notes||[];fkey=key;fver=data.version;fo=id;fpw=null;fq='';fnedit=null;render();
-  }catch(e){await new Promise(r=>setTimeout(r,800));err='Wrong folder password';fpw=id;render()}
-}
-function closeFolder(){fo=null;fkey=null;fnotes=[];fpw=null;fnedit=null;fq='';render()}
-async function fSave(){
-  const{data,error}=await sb.from('user_folders').update({data:await fEnc(fkey,{notes:fnotes}),version:fver+1,updated_at:new Date().toISOString()}).eq('id',fo).eq('version',fver).select('version');
-  if(error){err='Save failed: '+error.message;return false}
-  if(!data||!data.length){alert('Someone else changed this folder. Please close and open it again.');closeFolder();return false}
-  fver=data[0].version;return true;
-}
-const nowS=()=>new Date().toLocaleString('en-GB',{timeZone:'Asia/Dhaka'});
-async function addNote(){
-  const s=g('fn_sub').trim(),b=g('fn_note').trim();
-  if(!s&&!b){err='Write a subject or a note';return render()}
-  fnotes.unshift({id:uid(),s,b,d:nowS()});await fSave();render();
-}
-async function saveNote(id){const n=fnotes.find(x=>x.id===id);if(!n)return;n.s=g('fe_sub').trim();n.b=g('fe_note').trim();n.d=nowS()+' (edited)';fnedit=null;await fSave();render()}
-async function delNote(id){if(!confirm('Delete this note?'))return;fnotes=fnotes.filter(x=>x.id!==id);await fSave();render()}
-async function delFolder(id){
-  if(!confirm('Delete this folder and all its notes? This cannot be undone.'))return;
-  const{error}=await sb.from('user_folders').delete().eq('id',id);
-  if(error)err='Delete failed: '+error.message;
-  closeFolder();FL=null;render();
-}
+async function mkFolder(){if(noDemo())return;const n=g('fl_name').trim(),pw=g('fl_pw');if(!n){err='Folder name is required';return render()}if(pw.length<4){err='Password must be at least 4 characters';return render()}const{error}=await sb.rpc('rx_create_folder',{p_name:n,p_pw:pw});if(error)err=error.message;fNew=false;FLl=false;render()}
+async function openFolder(){const pw=g('fo_pw'),{data,error}=await sb.rpc('rx_open_folder',{p_id:fAsk,p_pw:pw});if(error){await new Promise(r=>setTimeout(r,800));err='Wrong password';return render()}fOpen=fAsk;fAsk=null;fPw=pw;fNotes=data||[];fEd=null;render()}
+function closeFolder(){fOpen=null;fAsk=null;fPw='';fNotes=[];fEd=null;render()}
+async function pushNotes(){const{error}=await sb.rpc('rx_save_notes',{p_id:fOpen,p_pw:fPw,p_notes:fNotes});if(error)err='Not saved: '+error.message}
+async function saveNote(){const s1=g('nt_s').trim(),b1=g('nt_b').trim();if(!s1&&!b1){err='Write a subject or a note';return render()}if(fEd){const n=fNotes.find(x=>x.id===fEd);if(n){n.s=s1;n.b=b1}}else fNotes.push({id:uid(),s:s1,b:b1,d:today()});fEd=null;await pushNotes();render()}
+async function delNote(id){if(!confirm('Delete this note?'))return;fNotes=fNotes.filter(x=>x.id!==id);await pushNotes();render()}
+async function rmFolder(id){if(noDemo())return;const f=FL.find(x=>x.id===id);if(!confirm('Delete folder "'+(f?f.name:'')+'" with all its notes?'))return;const{error}=await sb.rpc('rx_delete_folder',{p_id:id});if(error)err=error.message;FLl=false;render()}
 
 boot();
 let _day=today();setInterval(()=>{try{if(today()!==_day){_day=today();if(typeof DB!=='undefined'&&DB&&sec!==undefined)render()}}catch(e){}},60000);
