@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v35</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v36</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -203,11 +203,18 @@ const cd=(l,v,c)=>{if((!c||c==='dark')&&/profit/i.test(l))c=/^\S+\s*-/.test(Stri
 
 function shopClean(){const ids=new Set();(DB.shops||[]).forEach(s=>s.items.forEach(i=>ids.add(i.id)));DB.tx.forEach(x=>{if(x.src&&ids.has(x.src)&&!x.void)x.void=true})}
 const RELEASE=new Date('2026-12-03T14:00:00Z');
+const ALLP=['home','training','service','folders'];
+const permOf=e=>Array.isArray(e.perm)?e.perm:(e.level==='full'?ALLP.slice():['folders']);
 function calcAccess(){
   if(typeof DB==='undefined'||!DB||DEMO||role==='admin')return 'admin';
   const e=(DB.users||{})[me.id];
-  if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return e.level==='full'?'full':'folders';return 'pending'}
-  return (me.created&&new Date(me.created)>=RELEASE)?'pending':'full';
+  if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return 'user';return 'pending'}
+  return (me.created&&new Date(me.created)>=RELEASE)?'pending':'user';
+}
+function can(k){
+  if(role==='admin'||DEMO)return true;
+  const e=(DB.users||{})[me.id];
+  return (e?permOf(e):ALLP).includes(k);
 }
 let _bp=null,_pp=null,regOk=true;
 function autoCheck(){if(_bp||!sb)return;_bp=setInterval(async()=>{try{const{data}=await sb.from('app_state').select('version').eq('id',1).single();if(data){clearInterval(_bp);location.reload()}}catch(e){}},6000)}
@@ -221,7 +228,7 @@ function render(){
   try{shopClean()}catch(e){}
   const ac=calcAccess();
   if(ac==='pending'||ac==='removed')return showBlocked(ac);
-  if(ac==='folders')sec=null;
+  if(ac==='user'&&sec&&!can(sec))sec=null;
   const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName'),inF=!!fview;
   hb.style.display=(sec||inF)?'':'none';sn.style.display=(sec&&!inF)?'':'none';if(sec)sn.textContent=t(SECN[sec]);
   document.getElementById('nav').innerHTML=(sec&&!inF?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}${k==='usrs'&&pendingN()?' ('+pendingN()+')':''}</button>`).join('');
@@ -231,7 +238,7 @@ function render(){
 function goHome(){sec=null;unl={};page='dash';ex=null;fview=null;fnotes=[];fkeys={};fedit=null;fpend=null;fcreate=false;render()}
 async function hp(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function enter(x){
-  if(calcAccess()==='folders')return;
+  if(role!=='admin'&&!can(x))return;
   const key=x==='common'?'admin':x,L=(DB.locks||{})[key];
   if(L&&!unl[key])return showLock(key);
   sec=x;page='dash';ex=null;render();
@@ -273,17 +280,17 @@ function homeCards(){
   const mini=u=>{const i=sumTx('income',m,d,u),e=sumTx('expense',m,d,u);return `${t('Monthly Income')}: ${taka(i)}<br>${t('Monthly Expenses')}: ${taka(e)}<br><b>${t('Net Profit')}: ${taka(i-e)}</b>`};
   return `<h2>${t('Home')}</h2>${role==='admin'&&!(DB.locks&&DB.locks.home&&DB.locks.training&&DB.locks.service&&DB.locks.admin)?'<div class="warn">Set Dashboard, Training, Service and Admin passwords: Admin Panel → Users &amp; Security</div>':''}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-  <div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#0e7490,#1d4ed8);color:#fff;border:0" onclick="enter('home')"><h3 style="font-size:26px">📊 ${t('Dashboard')}</h3><p>${t('Monthly Income')} · ${t('Monthly Expenses')} · ${t('Net Profit')}</p><small>${DB.locks&&DB.locks.home?'🔒 Password protected':''}</small></div>
-  <div class="card rd" style="cursor:pointer;padding:22px" onclick="enter('training')"><h3 style="font-size:26px">🎓 ${t('Training')}</h3></div>
-  <div class="card dark" style="cursor:pointer;padding:22px" onclick="enter('service')"><h3 style="font-size:26px">🔧 ${t('Service')}</h3></div></div>
-  <div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;border:0;margin-top:12px" onclick="enter('common')"><h3 style="font-size:26px">⚙ Admin Panel</h3><small>${DB.locks&&DB.locks.admin?'🔒 Password protected':''}</small></div>`;
+  ${can('home')?`<div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#0e7490,#1d4ed8);color:#fff;border:0" onclick="enter('home')"><h3 style="font-size:26px">📊 ${t('Dashboard')}</h3><p>${t('Monthly Income')} · ${t('Monthly Expenses')} · ${t('Net Profit')}</p><small>${DB.locks&&DB.locks.home?'🔒 Password protected':''}</small></div>`:''}
+  ${can('training')?`<div class="card rd" style="cursor:pointer;padding:22px" onclick="enter('training')"><h3 style="font-size:26px">🎓 ${t('Training')}</h3></div>`:''}
+  ${can('service')?`<div class="card dark" style="cursor:pointer;padding:22px" onclick="enter('service')"><h3 style="font-size:26px">🔧 ${t('Service')}</h3></div>`:''}</div>
+  ${role==='admin'?`<div class="card" style="cursor:pointer;padding:22px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;border:0;margin-top:12px" onclick="enter('common')"><h3 style="font-size:26px">⚙ Admin Panel</h3><small>${DB.locks&&DB.locks.admin?'🔒 Password protected':''}</small></div></div>`:''}`;
 }
 function monthDue(S,off){
   const y=+today().slice(0,4),mo=+today().slice(5,7)-1+off,dt=new Date(y,mo,1);
   const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'),L=S.filter(x=>String(x.date).slice(0,7)===key&&x.due>0);
   return cd(MN[dt.getMonth()]+' '+dt.getFullYear()+' Admission Due'+(off===0?' (Running)':'')+' · '+L.length+' students',taka(sum(L,x=>x.due)),off<0?'rd':'');
 }
-function homeP(){const bn=(role==='admin'&&pendingN())?`<div class="warn">👥 ${pendingN()} user(s) waiting for approval. Admin Panel → Users</div>`:'';return bn+(calcAccess()==='folders'?`<h2>${t('Home')}</h2>`+foldersBlock():homeCards()+foldersBlock())}
+function homeP(){const bn=(role==='admin'&&pendingN())?`<div class="warn">👥 ${pendingN()} user(s) waiting for approval. Admin Panel → Users</div>`:'';return bn+homeCards()+(can('folders')?foldersBlock():'')}
 function secDash(uu){
   const d=today(),m=d.slice(0,7)+'-01',u=uu||sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
   const fin=cd(u==='training'?'Monthly Income (incl. Instrument Fee)':'Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),'dark')+cd('Employee Salary Due',taka(due),'rd');
@@ -340,7 +347,7 @@ function ovReport(full){
 
 /* ---------- Users (admin) ---------- */
 function loadProfiles(){if(!sb)return;(async()=>{try{if(!saving&&!pending)await loadRemote()}catch(e){}let d=[];try{const r=await sb.from('profiles').select('*');d=r.data||[]}catch(e){}profList=d;if(sec==='common'&&page==='usrs')render()})()}
-async function setUser(id,status,level){
+async function setUser(id,status,perm){
   if(!adm())return;
   const appr=status==='approved';
   if(sb){const r=await sb.from('profiles').update({approved:appr}).eq('id',id).select('id');
@@ -350,8 +357,13 @@ async function setUser(id,status,level){
   DB.users=DB.users||{};
   const p=(profList||[]).find(x=>x.id===id)||{};if(p.id)p.approved=appr;
   let u=DB.users[id];if(!u)u=DB.users[id]={id,name:p.full_name||p.email||id,email:p.email||'',created:today()};
-  u.status=status;if(level)u.level=level;if(!u.level)u.level='folders';
-  log('User '+status,(u.name||'')+(level?' ('+level+')':''));save();render();
+  u.status=status;if(perm){u.perm=perm;u.level=perm.includes('training')&&perm.includes('service')?'full':'folders'}if(!u.perm&&!u.level)u.level='folders';
+  log('User '+status,(u.name||'')+(perm?' ('+perm.join(', ')+')':''));save();render();
+}
+function applyPerm(id,status){
+  const ks=['home','training','service','folders'],pm=ks.filter(k=>{const el=document.getElementById('pm_'+id+'_'+k);return el&&el.checked});
+  if(!pm.length&&!confirm('Nothing ticked: this person will see an empty page. Continue?'))return;
+  setUser(id,status,pm);
 }
 function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to open the app data.'))return;setUser(id,'removed')}
 async function deleteUser(id){
@@ -370,18 +382,20 @@ function usersP(){
   const U2=DB.users||{},M={};
   (profList||[]).forEach(p=>{if(p.role!=='admin'&&p.id!==me.id)M[p.id]={id:p.id,name:p.full_name||p.email||'-',email:p.email||'',pc:p.created_at,pa:p.approved}});
   Object.values(U2).forEach(e=>{if(e.id===me.id)return;const o=M[e.id]||{};M[e.id]=Object.assign(o,{id:e.id,name:e.name||o.name||'-',email:e.email||o.email||'',e})});
-  const rows=Object.values(M).map(r=>{const e=r.e;let st,lv=e&&e.level;
+  const rows=Object.values(M).map(r=>{const e=r.e;let st,pm=e?permOf(e):ALLP.slice();
     if(e&&e.status==='removed')st='removed';
     else if(r.pa===false)st='pending';
     else if(e)st=e.status==='approved'?'approved':'pending';
-    else if(r.pc&&new Date(r.pc)>=RELEASE)st='pending';else{st='existing';lv='full'}
-    return Object.assign(r,{st,lv})});
+    else if(r.pc&&new Date(r.pc)>=RELEASE){st='pending';pm=['folders']}else st='existing';
+    return Object.assign(r,{st,pm})});
   const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>ord[a.st]-ord[b.st]);
-  const badge=r=>r.st==='pending'?'<span class="badge b0">⏳ Pending</span>':r.st==='removed'?'<span class="badge b3">✕ Removed</span>':`<span class="badge b2">✔ ${r.st==='existing'?'Existing':'Approved'} · ${r.lv==='full'?'Full access':'Folders only'}</span>`;
-  const btns=r=>(r.st==='pending'||r.st==='removed'?`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`:(r.lv==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`)+` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
+  const PL={home:'Dashboard',training:'Training',service:'Service',folders:'Folders'};
+  const badge=r=>r.st==='pending'?'<span class="badge b0">⏳ Pending</span>':r.st==='removed'?'<span class="badge b3">⛔ Removed</span>':`<span class="badge b2">✅ ${r.st==='existing'?'Existing':'Approved'}</span>`;
+  const boxes=r=>{const ks=(r.pm.includes('home')?['home']:[]).concat(['training','service','folders']);return `<div class="row" style="margin:10px 0 0">${ks.map(k=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:0 14px 0 0;font-size:15px;color:#111"><input type="checkbox" id="pm_${r.id}_${k}" style="width:auto;margin:0" ${r.pm.includes(k)?'checked':''}> ${PL[k]}</label>`).join('')}</div>`};
+  const btns=r=>(r.st==='pending'||r.st==='removed'?`<button class="btn" onclick="applyPerm('${r.id}','approved')">✔ ${r.st==='removed'?'Restore access':'Approve'}</button>`:`<button class="btn" onclick="applyPerm('${r.id}','approved')">💾 Save access</button> <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">⛔ Remove</button>`);
   return `<div class="row"><h2 style="flex:1;margin:0">${t('Users')} (${rows.length})</h2><button class="dk" onclick="profList=null;render()">⟳ Reload</button></div>
-  <div class="card"><small class="g"><b>Folders only</b> = can enter only the Folders (notes). <b>Full access</b> = Dashboard, Training and Service too. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
-  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b>${r.email?`<br><small class="g">${esc(r.email)}</small>`:''}</div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)} <button class="dk" style="background:#7f1d1d" onclick="deleteUser('${r.id}')">🗑 Delete account</button></div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
+  <div class="card"><small class="g">Tick what each person may open (Training, Service, Folders), then press Approve / Save access. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
+  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b>${r.email?`<br><small class="g">${esc(r.email)}</small>`:''}</div><div>${badge(r)}</div></div>${boxes(r)}<div class="row" style="margin:10px 0 0">${btns(r)} <button class="dk" style="background:#7f1d1d" onclick="deleteUser('${r.id}')">🗑 Delete account</button></div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
 }
 
 /* ---------- Folders (encrypted notepad) ---------- */
