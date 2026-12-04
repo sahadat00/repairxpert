@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v34</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v35</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -342,9 +342,13 @@ function ovReport(full){
 function loadProfiles(){if(!sb)return;(async()=>{try{if(!saving&&!pending)await loadRemote()}catch(e){}let d=[];try{const r=await sb.from('profiles').select('*');d=r.data||[]}catch(e){}profList=d;if(sec==='common'&&page==='usrs')render()})()}
 async function setUser(id,status,level){
   if(!adm())return;
+  const appr=status==='approved';
+  if(sb){const r=await sb.from('profiles').update({approved:appr}).eq('id',id).select('id');
+    if(r.error&&!/column|approved/i.test(r.error.message)){err='Could not update the user: '+r.error.message;return render()}
+    if(!r.error&&(!r.data||!r.data.length)){err='Could not update this user (database did not allow it).';return render()}}
   if(!saving&&!pending)await loadRemote();
   DB.users=DB.users||{};
-  const p=(profList||[]).find(x=>x.id===id)||{};
+  const p=(profList||[]).find(x=>x.id===id)||{};if(p.id)p.approved=appr;
   let u=DB.users[id];if(!u)u=DB.users[id]={id,name:p.full_name||p.email||id,email:p.email||'',created:today()};
   u.status=status;if(level)u.level=level;if(!u.level)u.level='folders';
   log('User '+status,(u.name||'')+(level?' ('+level+')':''));save();render();
@@ -364,10 +368,12 @@ function usersP(){
   if(role!=='admin')return '<div class="warn">Admin only</div>';
   if(profList===null){profList=[];loadProfiles()}
   const U2=DB.users||{},M={};
-  (profList||[]).forEach(p=>{if(p.role!=='admin'&&p.id!==me.id)M[p.id]={id:p.id,name:p.full_name||p.email||'-',email:p.email||'',pc:p.created_at}});
+  (profList||[]).forEach(p=>{if(p.role!=='admin'&&p.id!==me.id)M[p.id]={id:p.id,name:p.full_name||p.email||'-',email:p.email||'',pc:p.created_at,pa:p.approved}});
   Object.values(U2).forEach(e=>{if(e.id===me.id)return;const o=M[e.id]||{};M[e.id]=Object.assign(o,{id:e.id,name:e.name||o.name||'-',email:e.email||o.email||'',e})});
   const rows=Object.values(M).map(r=>{const e=r.e;let st,lv=e&&e.level;
-    if(e)st=e.status==='removed'?'removed':e.status==='approved'?'approved':'pending';
+    if(e&&e.status==='removed')st='removed';
+    else if(r.pa===false)st='pending';
+    else if(e)st=e.status==='approved'?'approved':'pending';
     else if(r.pc&&new Date(r.pc)>=RELEASE)st='pending';else{st='existing';lv='full'}
     return Object.assign(r,{st,lv})});
   const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>ord[a.st]-ord[b.st]);
