@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v30</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v32</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -203,7 +203,10 @@ function calcAccess(){
   if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return e.level==='full'?'full':'folders';return 'pending'}
   return (me.created&&new Date(me.created)>=RELEASE)?'pending':'full';
 }
+let _bp=null;
+function autoCheck(){if(_bp||!sb)return;_bp=setInterval(async()=>{try{const{data}=await sb.from('app_state').select('version').eq('id',1).single();if(data){clearInterval(_bp);location.reload()}}catch(e){}},6000)}
 function showBlocked(ac,reload){
+  if(reload)autoCheck();
   document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
   document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.':'The admin has removed your access.'}</p>${ac==='pending'?`<button class="btn" onclick="${reload?'location.reload()':'refresh()'}">⟳ Check again</button> `:''}<button class="dk" onclick="logout()">Logout</button></div>`;
 }
@@ -330,26 +333,32 @@ function ovReport(full){
 
 /* ---------- Users (admin) ---------- */
 function loadProfiles(){if(!sb)return;sb.from('profiles').select('*').then(({data})=>{profList=data||[];if(sec==='common'&&page==='usrs')render()}).catch(()=>{})}
-function setUser(id,status,level){
+async function setUser(id,status,level){
   if(!adm())return;
-  DB.users=DB.users||{};let u=DB.users[id];
-  if(!u){const p=(profList||[]).find(x=>x.id===id)||{};u=DB.users[id]={id,name:p.full_name||p.email||id,email:p.email||'',created:today()}}
-  u.status=status;if(level)u.level=level;
-  log('User '+status,(u.name||'')+' '+(u.email||'')+(level?' ('+level+')':''));save();render();
+  const appr=status==='approved';
+  if(sb){const{error}=await sb.from('profiles').update({approved:appr}).eq('id',id);if(error){err='Could not update the user: '+error.message;return render()}}
+  DB.users=DB.users||{};
+  const p=(profList||[]).find(x=>x.id===id)||{};
+  let u=DB.users[id];if(!u)u=DB.users[id]={id,name:p.full_name||id,email:p.email||'',created:today()};
+  u.status=status;if(level)u.level=level;if(!u.level)u.level='folders';
+  if(p.id)p.approved=appr;
+  log('User '+status,(u.name||'')+(level?' ('+level+')':''));save();render();
 }
-function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to enter the app.'))return;setUser(id,'removed')}
+function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to open the app data.'))return;setUser(id,'removed')}
 function usersP(){
   if(role!=='admin')return '<div class="warn">Admin only</div>';
   if(profList===null){profList=[];loadProfiles()}
-  const U2=DB.users||{},rel=RELEASE.getTime();
-  const rows=Object.values(U2).map(u=>({id:u.id,name:u.name,email:u.email,status:u.status,level:u.level}));
-  (profList||[]).forEach(p=>{if(U2[p.id]||p.role==='admin'||p.id===me.id)return;const old=p.created_at&&new Date(p.created_at).getTime()<rel;rows.push({id:p.id,name:p.full_name||p.email||p.id,email:p.email||'',status:old?'existing':'pending',level:old?'full':'folders'})});
-  const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>(ord[a.status]??9)-(ord[b.status]??9));
-  const badge=r=>r.status==='pending'?'<span class="badge b0">⏳ Pending</span>':r.status==='approved'?`<span class="badge b2">✔ Approved · ${r.level==='full'?'Full access':'Folders only'}</span>`:r.status==='removed'?'<span class="badge b3">✕ Removed</span>':'<span class="badge b1">Existing · Full access</span>';
-  const btns=r=>(r.status==='approved'?(r.level==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`):r.status==='existing'?'':`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`)+(r.status==='removed'?'':` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
+  const U2=DB.users||{};
+  const rows=(profList||[]).filter(p=>p.role!=='admin'&&p.id!==me.id).map(p=>{
+    const e=U2[p.id];let st,lv=e&&e.level;
+    if(e&&e.status==='removed')st='removed';else if(!p.approved)st='pending';else if(e&&e.status==='approved')st='approved';else{st='existing';lv='full'}
+    return{id:p.id,name:p.full_name||'-',st,lv}});
+  const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>ord[a.st]-ord[b.st]);
+  const badge=r=>r.st==='pending'?'<span class="badge b0">⏳ Pending</span>':r.st==='removed'?'<span class="badge b3">✕ Removed</span>':`<span class="badge b2">✔ ${r.st==='existing'?'Existing':'Approved'} · ${r.lv==='full'?'Full access':'Folders only'}</span>`;
+  const btns=r=>(r.st==='pending'||r.st==='removed'?`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`:(r.lv==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`)+` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
   return `<div class="row"><h2 style="flex:1;margin:0">${t('Users')} (${rows.length})</h2><button class="dk" onclick="profList=null;render()">⟳ Reload</button></div>
   <div class="card"><small class="g"><b>Folders only</b> = can enter only the Folders (notes). <b>Full access</b> = Dashboard, Training and Service too. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
-  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name||'-')}</b><br><small class="g">${esc(r.email||'')}</small></div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
+  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name)}</b></div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
 }
 
 /* ---------- Folders (encrypted notepad) ---------- */
