@@ -19,8 +19,8 @@ h2{margin:6px 0 12px}
 .card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:14px;margin-bottom:10px}
 .card.dark{background:#000;color:#fff;border-color:#000}
 .card.rd{background:#d71920;color:#fff;border-color:#d71920}
-.card.gr{background:#15803d;color:#fff;border-color:#15803d}
-.card small{color:#777;display:block}.card.dark small,.card.rd small,.card.gr small{color:#ddd}
+.card.gn{background:#16a34a;color:#fff;border-color:#16a34a}.card.gn small{color:#dcfce7}
+.card small{color:#777;display:block}.card.dark small,.card.rd small{color:#ddd}
 .card h3{margin:4px 0 0;font-size:21px}
 input,select,textarea{padding:8px;border:1px solid #ccc;border-radius:6px;width:100%;font-size:14px;background:#fff}
 .btn{background:#d71920;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;font-size:14px}
@@ -64,7 +64,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
 <body>
 <header>
-  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v29</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
+  <div><b><span>Repair</span> Xpert <small style="font-weight:400;font-size:10px">v30</small></b> <button class="lang" id="homeBtn" style="display:none" onclick="goHome()">⌂ Home</button> <span id="secName" class="badge" style="display:none;background:#d71920;color:#fff"></span></div>
   <div><span id="who" style="font-size:13px;margin-right:6px"></span><button class="lang" id="refBtn" style="display:none" onclick="refresh()">⟳</button> <button class="lang" id="logoutBtn" style="display:none" onclick="logout()">Logout</button> <span id="sync" style="font-size:12px;color:#aaa"></span>
   <button class="lang" onclick="lang=lang==='en'?'bn':'en';render()">বাংলা / EN</button></div>
 </header>
@@ -75,8 +75,8 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 const BN={'Dashboard':'ড্যাশবোর্ড','Students':'স্টুডেন্ট','Service Jobs':'সার্ভিস জব','Service Accounting':'সার্ভিস হিসাব','Employees':'কর্মচারী','Income':'আয়','Expenses':'খরচ','Inventory':'ইনভেন্টরি','Invoices':'ইনভয়েস','Reports':'রিপোর্ট','Users & Security':'ইউজার ও সিকিউরিটি',
 'Total Students':'মোট স্টুডেন্ট','Morning':'সকাল','Evening':'সন্ধ্যা','Total Student Fees':'মোট কোর্স ফি','Total Student Payments':'মোট জমা','Total Student Due':'মোট বকেয়া',"Today's Service Jobs":'আজকের সার্ভিস জব','Pending Jobs':'পেন্ডিং জব','Delivered Jobs':'ডেলিভারি হয়েছে','Monthly Income':'মাসিক আয়','Monthly Expenses':'মাসিক খরচ','Net Profit':'নিট লাভ','Employee Salary Due':'কর্মচারী বেতন বাকি','Customer Due':'কাস্টমার বাকি',
 'Name':'নাম','Phone':'ফোন','Address':'ঠিকানা','Batch':'ব্যাচ','Course Fee':'কোর্স ফি','Date':'তারিখ','Amount':'টাকা','Method':'মাধ্যম','Save':'সংরক্ষণ','Add Payment':'পেমেন্ট যোগ','Payment History':'পেমেন্ট হিস্টরি','Receipt':'রসিদ','Invoice':'ইনভয়েস','Print':'প্রিন্ট','Status':'স্ট্যাটাস','Technician':'টেকনিশিয়ান','Problem':'সমস্যা','Parts Cost':'পার্টস খরচ','Selling Price':'বিক্রয় মূল্য','Profit':'লাভ','Designation':'পদবী','Salary':'বেতন','Bonus':'বোনাস','Advance':'অগ্রিম','Remaining':'বাকি','Category':'ক্যাটাগরি','Description':'বিবরণ','Add':'যোগ করুন','Supplier':'সরবরাহকারী','Quantity':'পরিমাণ','Purchase Price':'ক্রয়মূল্য','Low Stock':'স্টক কম','Activity Log':'অ্যাক্টিভিটি লগ','Backup':'ব্যাকআপ','Restore':'রিস্টোর',
-'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Servicing':'সার্ভিসিং','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'মোট','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক','Users':'ইউজার','Folders':'ফোল্ডার','＋ Create Folder':'＋ ক্রিয়েট ফোল্ডার'};
-let lang='en',page='dash',role='admin',sec=null,unl={},jt='pending',rp='monthly',dm='',dq='',ry='',rmn='',shf=false,shx=null,sf=0,jf=0,ef=0,pf=0,ex=null,q='',bf='',dueOnly=false,bo=false,dbo=false,ee=null,txm='',bsel='',bopen=false,rop=false,roy='',rom='',err='';
+'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Servicing':'সার্ভিসিং','Users':'ইউজার','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'মোট','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক'};
+let lang='en',page='dash',role='admin',sec=null,unl={},jt='pending',rp='monthly',dm='',dq='',ry='',rmn='',shf=false,shx=null,sf=0,jf=0,ef=0,pf=0,ex=null,q='',bf='',dueOnly=false,bo=false,dbo=false,ee=null,fcreate=false,fpend=null,fview=null,fnotes=[],fkeys={},fedit=null,fq='',profList=null,txm='',bsel='',bopen=false,rop=false,roy='',rom='',err='';
 const t=k=>lang==='bn'&&BN[k]?BN[k]:k;
 const taka=n=>'৳ '+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
@@ -89,7 +89,7 @@ const STAT=['Received','In Progress','Ready for Delivery','Delivered'];
 const SN={training:[['dash','Dashboard'],['stu','Students'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 service:[['dash','Dashboard'],['job','Service Jobs'],['acc','Service Accounting'],['inv','Inventory'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 home:[['dash','Dashboard'],['dtr','Training'],['dsv','Servicing']],
-common:[['dash','Dashboard'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports'],['usr','Users & Security'],['usl','Users'],['fld','＋ Create Folder']]};
+common:[['dash','Dashboard'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports'],['usrs','Users'],['usr','Users & Security']]};
 const SECN={training:'Training',service:'Service',common:'Admin Panel',home:'Dashboard',admin:'Admin Panel'};
 const adm=()=>{if(role!=='admin'){alert('Admin permission required');return false}return true};
 
@@ -117,38 +117,32 @@ async function loadRemote(){
   if(error){document.getElementById('app').innerHTML='<div class="err">'+esc(error.message)+'</div>';return false}
   ver=data.version;DB=data.data&&data.data.c?data.data:emptyDB();return true;
 }
-async function refresh(){if(role==='user'){FLl=false;render();return}if(await loadRemote()){render();setSync('updated ✔')}}
+async function refresh(){if(await loadRemote()){render();setSync('updated ✔')}}
 function startPoll(){setInterval(async()=>{
-  if(saving||pending)return;const a=document.activeElement;if(a&&['INPUT','SELECT'].includes(a.tagName))return;
+  if(saving||pending||fedit||fcreate||fpend)return;const a=document.activeElement;if(a&&['INPUT','SELECT','TEXTAREA'].includes(a.tagName))return;
   const{data}=await sb.from('app_state').select('version').eq('id',1).single();
   if(data&&data.version>ver){await loadRemote();render();setSync('updated ✔')}
 },30000)}
 function showLogin(sg){
   document.getElementById('nav').innerHTML='';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:360px;margin:30px auto"><h2><span class="red">Repair</span> Xpert</h2><div class="form" style="grid-template-columns:1fr">${sg?F('l_name','Name'):''}${F('l_email','Email (Gmail)','email')}${F('l_pw','Password','password')}<button class="btn" onclick="auth(${sg?1:0})">${sg?'Create Account':'Login'}</button><button class="dk" onclick="showLogin(${sg?0:1})">${sg?'‹ Back to Login':'＋ Create Account'}</button></div>${sg?'<small class="g">After you create the account, the admin must approve it before you can login.</small>':''}<div id="lmsg"></div></div>`;
-}
-function showPending(){
-  document.getElementById('nav').innerHTML='';
-  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto"><h2>⏳ Waiting for approval</h2><p>Your account is created. The admin has to approve it first.</p><button class="btn" onclick="location.reload()">Check again</button> <button class="dk" onclick="logout()">Logout</button></div>`;
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:360px;margin:30px auto"><h2><span class="red">Repair</span> Xpert</h2><div class="form" style="grid-template-columns:1fr">${sg?F('l_name','Name'):''}${F('l_email','Email','email')}${F('l_pw','Password','password')}<button class="btn" onclick="auth(${sg?1:0})">${sg?'Create account':'Login'}</button></div><p>${sg?'<a href="#" onclick="showLogin(0);return false">Have an account? Login</a>':'<button class="dk" style="width:100%;padding:10px" onclick="showLogin(1)">＋ Create Account</button>'}</p><div id="lmsg"></div></div>`;
 }
 function lmsg(m){const e=document.getElementById('lmsg');if(e)e.innerHTML='<div class="err">'+esc(m)+'</div>'}
 async function auth(sg){
   const em=g('l_email'),pw=g('l_pw');
   const r=sg?await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:g('l_name')}}}):await sb.auth.signInWithPassword({email:em,password:pw});
   if(r.error)return lmsg(r.error.message);
-  if(!r.data.session){await sb.auth.signOut();showLogin(0);return lmsg('Account created. Wait for admin approval (confirm your email first if asked), then login.')}
+  if(!r.data.session)return lmsg('Account created. Confirm your email, then login. The admin must approve your account before you can enter.');
   await start(r.data.user);
 }
 async function logout(){await sb.auth.signOut();location.reload()}
 async function start(u){
   const{data:p}=await sb.from('profiles').select('*').eq('id',u.id).single();
-  me={id:u.id,name:(p&&p.full_name)||u.email,role:(p&&p.role)||'employee'};role=me.role;
-  document.getElementById('who').textContent=me.name+' ('+(role==='user'?'user':role)+')';
-  document.getElementById('logoutBtn').style.display='';
-  if(role!=='admin'&&!(p&&p.approved===true))return showPending();
-  document.getElementById('refBtn').style.display='';
-  if(role==='user'){DB=emptyDB();sec=null;render();return}
+  me={name:(p&&p.full_name)||u.email,role:(p&&p.role)||'employee',id:u.id,email:u.email,created:u.created_at};role=me.role;
   if(!(await loadRemote()))return;
+  if(role!=='admin'&&!(DB.users&&DB.users[u.id])&&me.created&&new Date(me.created)>=RELEASE){DB.users=DB.users||{};DB.users[u.id]={id:u.id,name:me.name,email:u.email,status:'pending',level:'folders',created:today()};save()}
+  document.getElementById('who').textContent=me.name+' ('+role+')';
+  document.getElementById('logoutBtn').style.display='';document.getElementById('refBtn').style.display='';
   render();startPoll();
 }
 async function boot(){
@@ -198,21 +192,35 @@ const live=()=>DB.tx.filter(x=>!x.void);const U=()=>(sec==='common'||sec==='home
 const sumTx=(type,from,to,u)=>live().filter(x=>x.type===type&&(!u||x.unit===u)&&(!from||x.date>=from)&&(!to||x.date<=to)).reduce((a,x)=>a+x.amt,0);
 const sum=(a,f)=>a.reduce((x,r)=>x+f(r),0);
 const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${t(x)}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}">${t('No data')}</td></tr>`}</table></div>`;
-const cd=(l,v,c)=>{if(c==='dark'&&/profit/i.test(l))c='gr';return `<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`};
+const cd=(l,v,c)=>{if(c==='dark'&&/Net Profit|^Profit \(received\)/.test(l))c='gn';return `<div class="card ${c||''}"><small>${t(l)}</small><h3>${v}</h3></div>`};
 
 function shopClean(){const ids=new Set();(DB.shops||[]).forEach(s=>s.items.forEach(i=>ids.add(i.id)));DB.tx.forEach(x=>{if(x.src&&ids.has(x.src)&&!x.void)x.void=true})}
+const RELEASE=new Date('2026-12-03T14:00:00Z');
+function calcAccess(){
+  if(typeof DB==='undefined'||!DB||DEMO||role==='admin')return 'admin';
+  const e=(DB.users||{})[me.id];
+  if(e){if(e.status==='removed')return 'removed';if(e.status==='approved')return e.level==='full'?'full':'folders';return 'pending'}
+  return (me.created&&new Date(me.created)>=RELEASE)?'pending':'full';
+}
+function showBlocked(ac){
+  document.getElementById('nav').innerHTML='';document.getElementById('homeBtn').style.display='none';document.getElementById('secName').style.display='none';
+  document.getElementById('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto;text-align:center"><h2>${ac==='pending'?'⏳ Waiting for approval':'⛔ Access removed'}</h2><p>${ac==='pending'?'Your account is created. The admin must approve it before you can enter.':'The admin has removed your access.'}</p>${ac==='pending'?'<button class="btn" onclick="refresh()">⟳ Check again</button>':''}</div>`;
+}
 function render(){
   try{shopClean()}catch(e){}
-  if(role==='user'){document.getElementById('nav').innerHTML='';document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+foldersP();err='';return}
-  const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName');
-  hb.style.display=sec?'':'none';sn.style.display=sec?'':'none';if(sec)sn.textContent=t(SECN[sec]);
-  document.getElementById('nav').innerHTML=(sec?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}</button>`).join('');
-  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usl:usersP,fld:foldersP};
-  document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+(sec?P[page]():homeP());err='';
+  const ac=calcAccess();
+  if(ac==='pending'||ac==='removed')return showBlocked(ac);
+  if(ac==='folders')sec=null;
+  const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName'),inF=!!fview;
+  hb.style.display=(sec||inF)?'':'none';sn.style.display=(sec&&!inF)?'':'none';if(sec)sn.textContent=t(SECN[sec]);
+  document.getElementById('nav').innerHTML=(sec&&!inF?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}</button>`).join('');
+  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usrs:usersP};
+  document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+(inF?folderP():sec?P[page]():homeP());err='';
 }
-function goHome(){sec=null;unl={};page='dash';ex=null;render()}
+function goHome(){sec=null;unl={};page='dash';ex=null;fview=null;fnotes=[];fkeys={};fedit=null;fpend=null;fcreate=false;render()}
 async function hp(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function enter(x){
+  if(calcAccess()==='folders')return;
   const key=x==='common'?'admin':x,L=(DB.locks||{})[key];
   if(L&&!unl[key])return showLock(key);
   sec=x;page='dash';ex=null;render();
@@ -249,7 +257,7 @@ async function setLocks(){
   if(na){const sl=uid()+uid();DB.locks.admin={s:sl,h:await hp(na,sl)}}
   log('Section passwords changed');save();alert('Saved');render();
 }
-function homeP(){
+function homeCards(){
   const d=today(),m=d.slice(0,7)+'-01',S=DB.stu.map(sSum),J=DB.jobs,inc=sumTx('income',m,d),exp=sumTx('expense',m,d);
   const mini=u=>{const i=sumTx('income',m,d,u),e=sumTx('expense',m,d,u);return `${t('Monthly Income')}: ${taka(i)}<br>${t('Monthly Expenses')}: ${taka(e)}<br><b>${t('Net Profit')}: ${taka(i-e)}</b>`};
   return `<h2>${t('Home')}</h2>${role==='admin'&&!(DB.locks&&DB.locks.home&&DB.locks.training&&DB.locks.service&&DB.locks.admin)?'<div class="warn">Set Dashboard, Training, Service and Admin passwords: Admin Panel → Users &amp; Security</div>':''}
@@ -264,12 +272,11 @@ function monthDue(S,off){
   const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'),L=S.filter(x=>String(x.date).slice(0,7)===key&&x.due>0);
   return cd(MN[dt.getMonth()]+' '+dt.getFullYear()+' Admission Due'+(off===0?' (Running)':'')+' · '+L.length+' students',taka(sum(L,x=>x.due)),off<0?'rd':'');
 }
+function homeP(){return calcAccess()==='folders'?`<h2>${t('Home')}</h2>`+foldersBlock():homeCards()+foldersBlock()}
 function secDash(uu){
   const d=today(),m=d.slice(0,7)+'-01',u=uu||sec,inc=sumTx('income',m,d,u),exp=sumTx('expense',m,d,u),due=sum(DB.emps.filter(e=>e.dept===u).map(eSum),e=>Math.max(e.rem,0));
-  const fin=cd('Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),inc-exp>=0?'gr':'rd')+cd('Employee Salary Due',taka(due),'rd');
-  if(u==='training'){const S=DB.stu.map(sSum),H=`<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2>${batchBar()}`,FM=`<div class="grid">${fin}</div>`;
-    if(bsel)return H+batchDash(bsel)+'<hr><h3>📅 '+monthLabel(today().slice(0,7))+' <small class="g">('+(lang==='bn'?'চলতি মাস':'current month')+')</small></h3>'+FM;
-    return H+FM+`<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}</div>`}
+  const fin=cd(u==='training'?'Monthly Income (incl. Instrument Fee)':'Monthly Income',taka(inc))+cd('Monthly Expenses',taka(exp))+cd('Net Profit',taka(inc-exp),'dark')+cd('Employee Salary Due',taka(due),'rd');
+  if(u==='training'){const S=DB.stu.map(sSum);return `<h2 style="margin-bottom:6px">🎓 ${t('Training')} - ${t('Dashboard')}</h2><p style="margin:0 0 6px"><small class="g">📅 ${monthLabel(today().slice(0,7))}</small></p><div class="grid">${fin}</div>${batchBar()}${bsel?batchDash(bsel):`<div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}</div>`}`}
   const J=DB.jobs;return `<h2>🔧 ${t('Service')} - ${t('Dashboard')}</h2><div class="grid">${cd("Today's Service Jobs",J.filter(j=>j.date===d).length,'dark')}${cd('Pending Jobs',J.filter(j=>j.status!=='Delivered').length)}${cd('Delivered Jobs (This Month)',J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d).length)}${cd('Customer Due',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}${cd('Profit (This Month)',taka(sum(J.filter(j=>j.delivered&&j.delivered>=m&&j.delivered<=d),jProfit)))}${fin}</div>`;
 }
 
@@ -293,8 +300,8 @@ function batchDash(b){
   const sm=S.map(x=>String(x.date||'').slice(0,7)).filter(Boolean).sort()[0]||today().slice(0,7),mi2=sumTx('income',sm+'-01',sm+'-31','training'),me2=sumTx('expense',sm+'-01',sm+'-31','training');
   const man=live().filter(x=>x.unit==='training'&&!x.src&&String(x.batch||'').trim()===b);
   const mi=sum(man.filter(x=>x.type==='income'),x=>x.amt),got=sum(S,s=>s.total);
-  return `  <h3>📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${cd('Monthly Income',taka(mi2))}${cd('Monthly Expenses',taka(me2))}${cd('Net Profit',taka(mi2-me2),mi2-me2>=0?'gr':'rd')}</div>
-  <h3 style="margin-top:14px">📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
+  return `<h3>📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
+  <h3 style="margin-top:14px">📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${cd('Monthly Income (incl. Instrument Fee)',taka(mi2))}${cd('Monthly Expenses',taka(me2))}${cd('Net Profit',taka(mi2-me2),mi2-me2>=0?'dark':'rd')}</div>
   ${tbl(['ID','Name','Phone','Fee','Paid','Due'],S.map(s=>[esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),'<b style="color:#d71920">'+taka(s.due)+'</b>']))}`;
 }
 function yearsList(){
@@ -310,7 +317,7 @@ function ovReport(full){
   const spIn=sum(DB.sp.filter(p=>p.date>=f&&p.date<=to),p=>p.amt);
   const bd=(txt,c)=>`<div style="margin:16px 0 8px"><span class="badge" style="background:${c};color:#fff;font-size:14px;padding:4px 14px">${txt}</span></div>`;
   const tI=sumTx('income',f,to),tE=sumTx('expense',f,to),tN=tI-tE;
-  const totalHtml=`${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Income',taka(tI))}${cd('Expense',taka(tE))}${cd('Total Net Profit',taka(tN),tN>=0?'dark':'rd')}</div>`;
+  const totalHtml=`${bd('⚙ Total','#6d28d9')}<div class="grid">${cd('Total Students',DB.stu.length,'dark')}${cd('Income',taka(tI))}${cd('Expense',taka(tE))}${cd('Total Net Profit',taka(tN),tN>=0?'dark':'rd')}</div>`;
   if(!full)return `<p style="margin:0"><b>${MN[+m-1]} ${y}</b></p>`+totalHtml;
   return `<h3 style="margin:0">📑 ${t('Reports')}</h3>
   <div class="form noprint" style="margin:10px 0"><div><label>${lang==='bn'?'বছর':'Year'}</label><select onchange="roy=this.value;render()">${yearsList().map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}</option>`).join('')}</select></div><div><label>${lang==='bn'?'মাস':'Month'}</label><select onchange="rom=this.value;render()"><option value="">Yearly (whole year)</option>${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${rom===v?'selected':''}>${n}</option>`}).join('')}</select></div></div>
@@ -318,6 +325,89 @@ function ovReport(full){
   ${bd('🎓 Training','#16a34a')}<div class="grid">${cd('Income',taka(tr.i))}${cd('Expense',taka(tr.e))}${cd('Net Profit',taka(tr.n),tr.n>=0?'dark':'rd')}${cd('Salary Paid',taka(tr.sl))}${cd('New Admissions',newS.length)}${cd('Total Student Fees',taka(sum(newS,s=>s.fee)))}${cd('Student payments received',taka(spIn))}${cd('Instrument Fee',taka(sum(DB.sp.filter(p=>p.kind==='Instrument'&&p.date>=f&&p.date<=to),p=>p.amt)))}${cd('Total Student Due',taka(sum(newS,s=>s.due)),'rd')}</div>
   ${bd('🔧 Service','#16a34a')}<div class="grid">${cd('Income',taka(sv.i))}${cd('Expense',taka(sv.e))}${cd('Net Profit',taka(sv.n),sv.n>=0?'dark':'rd')}${cd('Salary Paid',taka(sv.sl))}${cd('Jobs Received',jr.length)}${cd('Delivered Jobs',jd.length)}${cd('Profit (delivered jobs)',taka(sum(jd,jProfit)))}${cd('Customer Due (all time)',taka(sum(J,j=>Math.max(jDue(j),0))),'rd')}</div>
   ${totalHtml}`;
+}
+
+/* ---------- Users (admin) ---------- */
+function loadProfiles(){if(!sb)return;sb.from('profiles').select('*').then(({data})=>{profList=data||[];if(sec==='common'&&page==='usrs')render()}).catch(()=>{})}
+function setUser(id,status,level){
+  if(!adm())return;
+  DB.users=DB.users||{};let u=DB.users[id];
+  if(!u){const p=(profList||[]).find(x=>x.id===id)||{};u=DB.users[id]={id,name:p.full_name||p.email||id,email:p.email||'',created:today()}}
+  u.status=status;if(level)u.level=level;
+  log('User '+status,(u.name||'')+' '+(u.email||'')+(level?' ('+level+')':''));save();render();
+}
+function removeUser(id){if(!adm())return;if(!confirm('Remove this user? They will not be able to enter the app.'))return;setUser(id,'removed')}
+function usersP(){
+  if(role!=='admin')return '<div class="warn">Admin only</div>';
+  if(profList===null){profList=[];loadProfiles()}
+  const U2=DB.users||{},rel=RELEASE.getTime();
+  const rows=Object.values(U2).map(u=>({id:u.id,name:u.name,email:u.email,status:u.status,level:u.level}));
+  (profList||[]).forEach(p=>{if(U2[p.id]||p.role==='admin'||p.id===me.id)return;const old=p.created_at&&new Date(p.created_at).getTime()<rel;rows.push({id:p.id,name:p.full_name||p.email||p.id,email:p.email||'',status:old?'existing':'pending',level:old?'full':'folders'})});
+  const ord={pending:0,approved:1,existing:2,removed:3};rows.sort((a,b)=>(ord[a.status]??9)-(ord[b.status]??9));
+  const badge=r=>r.status==='pending'?'<span class="badge b0">⏳ Pending</span>':r.status==='approved'?`<span class="badge b2">✔ Approved · ${r.level==='full'?'Full access':'Folders only'}</span>`:r.status==='removed'?'<span class="badge b3">✕ Removed</span>':'<span class="badge b1">Existing · Full access</span>';
+  const btns=r=>(r.status==='approved'?(r.level==='full'?`<button class="dk" onclick="setUser('${r.id}','approved','folders')">Make Folders only</button>`:`<button class="dk" onclick="setUser('${r.id}','approved','full')">Make Full access</button>`):r.status==='existing'?'':`<button class="btn" onclick="setUser('${r.id}','approved','folders')">✔ Approve (Folders only)</button> <button class="dk" onclick="setUser('${r.id}','approved','full')">✔ Approve (Full access)</button>`)+(r.status==='removed'?'':` <button class="dk" style="background:#d71920" onclick="removeUser('${r.id}')">✕ Remove</button>`);
+  return `<div class="row"><h2 style="flex:1;margin:0">${t('Users')} (${rows.length})</h2><button class="dk" onclick="profList=null;render()">⟳ Reload</button></div>
+  <div class="card"><small class="g"><b>Folders only</b> = can enter only the Folders (notes). <b>Full access</b> = Dashboard, Training and Service too. The Admin Panel is only for admins. New people use "Create Account" on the login page, then wait here for approval.</small></div>
+  ${rows.map(r=>`<div class="card"><div class="top" style="cursor:default"><div><b>${esc(r.name||'-')}</b><br><small class="g">${esc(r.email||'')}</small></div><div>${badge(r)}</div></div><div class="row" style="margin:10px 0 0">${btns(r)}</div></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}`;
+}
+
+/* ---------- Folders (encrypted notepad) ---------- */
+const b64=u=>{const a=new Uint8Array(u);let x='';for(let i=0;i<a.length;i++)x+=String.fromCharCode(a[i]);return btoa(x)};
+const ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function fKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(salt),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function fEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return b64(iv)+'.'+b64(ct)}
+async function fDec(key,str){const[a,c]=str.split('.');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(a)},key,ub64(c));return JSON.parse(new TextDecoder().decode(pt))}
+const canDelF=f=>role==='admin'||(me.id&&f.owner===me.id);
+function foldersBlock(){
+  const L=DB.folders||[],pf=fpend&&L.find(x=>x.id===fpend);
+  return `<div style="margin-top:18px"><div class="row"><h3 style="flex:1;margin:0">📁 Folders</h3><button class="btn" onclick="fcreate=!fcreate;fpend=null;render()">＋ Create Folder</button></div>
+  ${fcreate?`<div class="card"><div class="form">${F('fo_name','Folder name')}${F('fo_pw','Password','password')}<button class="btn" onclick="addFolder()">Create</button><button class="dk" onclick="fcreate=false;render()">Cancel</button></div><small class="g">Remember this password. Notes are locked with it and it cannot be recovered.</small></div>`:''}
+  ${pf?`<div class="card"><b>🔒 ${esc(pf.name)}</b><div class="form" style="margin-top:8px"><div><label>Password</label><input id="fp_pw" type="password" onkeydown="if(event.key==='Enter')openFolder('${pf.id}')"></div><button class="btn" onclick="openFolder('${pf.id}')">Open</button><button class="dk" onclick="fpend=null;render()">Cancel</button></div></div>`:''}
+  ${L.map(f=>`<div class="card" style="cursor:pointer" onclick="fpend='${f.id}';fcreate=false;render()"><div class="top" style="cursor:pointer"><div><b>📁 ${esc(f.name)}</b> 🔒<br><small class="g">${esc(f.ownerName||'')} · ${esc(f.created||'')}</small></div>${canDelF(f)?`<div><button class="dk" style="background:#d71920" onclick="event.stopPropagation();delFolder('${f.id}')">🗑</button></div>`:''}</div></div>`).join('')||`<small class="g">No folders yet.</small>`}</div>`;
+}
+async function addFolder(){
+  const n=g('fo_name').trim(),pw=g('fo_pw');
+  if(!n){err='Folder name is required';return render()}
+  if(pw.length<4){err='Password must be at least 4 characters';return render()}
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),key=await fKey(pw,salt);
+  const f={id:uid(),name:n,owner:me.id||'',ownerName:me.name||me.email||'',salt,data:await fEnc(key,[]),created:today()};
+  (DB.folders=DB.folders||[]).push(f);fkeys[f.id]=key;fnotes=[];fcreate=false;fview=f.id;fedit=null;fq='';
+  log('Folder created',n);save();render();
+}
+async function openFolder(id){
+  const f=(DB.folders||[]).find(x=>x.id===id);if(!f)return;
+  try{const key=await fKey(g('fp_pw'),f.salt);fnotes=await fDec(key,f.data);fkeys[id]=key;fview=id;fpend=null;fedit=null;fq='';render()}
+  catch(e){await new Promise(r=>setTimeout(r,700));err='Wrong password';render()}
+}
+function lockFolder(){fview=null;fnotes=[];fkeys={};fedit=null;render()}
+function delFolder(id){
+  const f=(DB.folders||[]).find(x=>x.id===id);if(!f)return;
+  if(!canDelF(f)){alert('Only the folder owner or the admin can delete this folder');return}
+  if(!confirm('Delete folder "'+f.name+'" and all its notes?'))return;
+  DB.folders=DB.folders.filter(x=>x.id!==id);delete fkeys[id];if(fview===id){fview=null;fnotes=[]}
+  log('Folder deleted',f.name);save();render();
+}
+async function persistNotes(){const f=(DB.folders||[]).find(x=>x.id===fview);if(!f)return;f.data=await fEnc(fkeys[fview],fnotes);log('Folder notes updated',f.name)}
+async function saveNote(){
+  const s2=g('fn_s').trim(),t2=g('fn_t').trim();
+  if(!s2&&!t2){err='Write a subject or a note';return render()}
+  if(fedit==='new')fnotes.push({id:uid(),s:s2,t:t2,ts:Date.now(),date:today()});
+  else{const n=fnotes.find(x=>x.id===fedit);if(n){n.s=s2;n.t=t2}}
+  fedit=null;await persistNotes();render();
+}
+async function delNote(id){if(!confirm('Delete this note?'))return;fnotes=fnotes.filter(x=>x.id!==id);await persistNotes();render()}
+function fkeep(){const el=document.getElementById('fq'),p=el.selectionStart;render();const n=document.getElementById('fq');n.focus();n.setSelectionRange(p,p)}
+function folderP(){
+  const f=(DB.folders||[]).find(x=>x.id===fview);
+  if(!f||!fkeys[f.id]){fview=null;return homeP()}
+  const Q=fq.trim().toLowerCase(),L=fnotes.filter(n=>!Q||((n.s||'')+' '+(n.t||'')).toLowerCase().includes(Q)).sort((a,b)=>b.ts-a.ts);
+  const en=fedit&&fedit!=='new'?fnotes.find(n=>n.id===fedit):null;
+  return `<div class="row"><h2 style="flex:1;margin:0">📁 ${esc(f.name)}</h2><button class="btn" onclick="fedit='new';render()">＋ New note</button><button class="dk" onclick="lockFolder()">🔒 Lock</button></div>
+  <small class="g">${esc(f.ownerName||'')} · ${fnotes.length} notes</small>
+  ${fedit?`<div class="card" style="margin-top:10px"><div class="form" style="grid-template-columns:1fr">${F('fn_s','Subject','text',en?en.s:'')}<div><label>Note</label><textarea id="fn_t" rows="7">${esc(en?en.t:'')}</textarea></div><div class="row" style="margin:0"><button class="btn" onclick="saveNote()">${t('Save')}</button><button class="dk" onclick="fedit=null;render()">Cancel</button></div></div></div>`:''}
+  <div class="row" style="margin-top:10px"><input style="max-width:260px" id="fq" placeholder="Search notes" value="${esc(fq)}" oninput="fq=this.value;fkeep()"></div>
+  ${L.map(n=>`<div class="card"><div class="top" style="cursor:default"><b>${esc(n.s||'(no subject)')}</b><small class="g">${esc(n.date||'')}</small></div><div style="white-space:pre-wrap;margin:8px 0">${esc(n.t)}</div><button class="dk" onclick="fedit='${n.id}';render()">✏ Edit</button> <button class="dk" style="background:#d71920" onclick="delNote('${n.id}')">🗑 Delete</button></div>`).join('')||`<div class="card"><small class="g">${t('No data')}</small></div>`}
+  ${canDelF(f)?`<p><button class="dk" style="background:#d71920" onclick="delFolder('${f.id}')">🗑 Delete folder</button></p>`:''}`;
 }
 function keep(){const el=document.getElementById('q'),p=el.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
 const tg=id=>{ex=ex===id?null:id;ee=null;render()};
@@ -749,44 +839,6 @@ function usrP(){
 function backup(){if(!adm())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));a.download='repair-xpert-backup-'+today()+'.json';a.click();log('Backup downloaded')}
 function restore(f){if(!adm()||!f)return;const r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);log('Data restored');render()}catch(e){err='Invalid backup file';render()}};r.readAsText(f)}
 function resetDemo(){if(!adm())return;if(DB.tx.length||DB.stu.length||DB.jobs.length||DB.emps.length){alert('System is not empty. Sample data can only be loaded into an empty system.');return}if(confirm('Load sample data?')){seed();render()}}
-
-/* ---------- Users (approval) ---------- */
-let UL=null,ULl=false;
-async function loadUsers(){ULl=true;if(DEMO){UL=[];return render()}const{data,error}=await sb.rpc('rx_list_users');if(error)err='Users: '+error.message+' (run supabase-setup.sql first)';UL=data||[];render()}
-function usersP(){
-  if(role!=='admin')return '<div class="warn">Admin only</div>';
-  if(!ULl)loadUsers();
-  const L=UL||[],pend=L.filter(u=>!u.approved);
-  const st=u=>!u.approved?'Pending':u.role==='admin'?'Admin':u.role==='user'?'User (folders only)':'Employee';
-  const act=u=>u.role==='admin'?'':(!u.approved?`<button class="btn" onclick="apprUser('${u.id}','user')">Approve</button> `:u.role==='user'?`<button class="dk" onclick="apprUser('${u.id}','employee')">Make Employee</button> `:`<button class="dk" onclick="apprUser('${u.id}','user')">Folders only</button> `)+`<button class="dk" style="background:#d71920" onclick="rmUser('${u.id}')">Remove</button>`;
-  return `<h2>👥 ${t('Users')}</h2>${pend.length?`<div class="warn">${pend.length} user(s) waiting for approval</div>`:''}<small class="g">An approved "User" can open only the Folders page. Not Dashboard, Training, Service or Admin Panel.</small>`+tbl(['Name','Email','Status','Action'],L.map(u=>[esc(u.full_name||'-'),esc(u.email||''),`<span class="badge ${u.approved?'b2':'b0'}">${st(u)}</span>`,act(u)]));
-}
-async function apprUser(id,r){if(!adm())return;if(r==='employee'&&!confirm('Employee can access Training, Service and Dashboard data. Continue?'))return;const{error}=await sb.rpc('rx_approve_user',{p_id:id,p_role:r});if(error)err=error.message;ULl=false;render()}
-async function rmUser(id){if(!adm())return;const u=(UL||[]).find(x=>x.id===id);if(!confirm('Remove '+(u?u.full_name||u.email:'user')+'?'))return;const{error}=await sb.rpc('rx_remove_user',{p_id:id});if(error)err=error.message;ULl=false;render()}
-
-/* ---------- Folders + private notepad ---------- */
-let FL=[],FLl=false,fOpen=null,fAsk=null,fPw='',fNotes=[],fEd=null,fNew=false;
-const noDemo=()=>{if(DEMO){err='Folders need the database (not available in demo mode)';render();return true}return false};
-async function loadFolders(){FLl=true;if(DEMO){FL=[];return render()}const{data,error}=await sb.rpc('rx_list_folders');if(error)err='Folders: '+error.message+' (run supabase-setup.sql first)';FL=data||[];render()}
-function foldersP(){
-  if(!FLl)loadFolders();
-  if(fOpen)return folderView(FL.find(x=>x.id===fOpen));
-  if(fAsk){const f=FL.find(x=>x.id===fAsk);return `<div class="card" style="max-width:360px;margin:20px auto"><h3>🔒 ${esc(f?f.name:'')}</h3><div class="form" style="grid-template-columns:1fr"><div><label>${t('Password')}</label><input id="fo_pw" type="password" onkeydown="if(event.key==='Enter')openFolder()"></div><button class="btn" onclick="openFolder()">${t('Enter')}</button><button class="dk" onclick="fAsk=null;render()">${t('Cancel')}</button></div></div>`}
-  let h=`<div class="row"><h2 style="margin:0;flex:1">📁 ${t('Folders')}</h2><button class="btn" style="padding:4px 18px;font-size:22px;line-height:1.2" onclick="fNew=!fNew;render()">${fNew?'×':'+'}</button></div>`;
-  if(fNew)h+=`<div class="card"><b>Create Folder</b><div class="form" style="margin-top:8px">${F('fl_name','Folder name')}${F('fl_pw','Folder password (min 4)','password')}<button class="btn" onclick="mkFolder()">Create Folder</button></div></div>`;
-  return h+(FL.map(f=>{const mine=f.owner===me.id;return `<div class="card"><div class="top" onclick="fAsk='${f.id}';render()"><div><b>📁 ${esc(f.name)}</b><br><small class="g">${esc(f.owner_name||'')}${mine?' · you':''} 🔒</small></div><span>Open ›</span></div>${(mine||role==='admin')?`<p style="margin:8px 0 0"><button class="dk" style="background:#d71920" onclick="rmFolder('${f.id}')">🗑 Delete folder</button></p>`:''}</div>`}).join('')||`<p class="g">${t('No data')}</p>`);
-}
-function folderView(f){
-  const e=fEd&&fNotes.find(n=>n.id===fEd);
-  return `<div class="row"><button class="dk" onclick="closeFolder()">‹ Back</button><h2 style="margin:0">📁 ${esc(f?f.name:'')}</h2></div><div class="card"><b>${e?'✎ Edit note':'New note'}</b><div style="margin-top:8px"><label>Subject</label><input id="nt_s" value="${esc(e?e.s:'')}"><label style="margin-top:8px">Note</label><textarea id="nt_b" rows="5">${esc(e?e.b:'')}</textarea><div class="row" style="margin-top:8px"><button class="btn" onclick="saveNote()">${e?'Update':'Save note'}</button>${e?'<button class="dk" onclick="fEd=null;render()">Cancel</button>':''}</div></div></div>`+(fNotes.slice().reverse().map(n=>`<div class="card"><div class="row" style="margin:0"><b style="flex:1">${esc(n.s)}</b><small class="g">${esc(n.d||'')}</small></div><div style="white-space:pre-wrap;margin:6px 0">${esc(n.b)}</div><button class="dk" onclick="fEd='${n.id}';render()">✎</button> <button class="dk" style="background:#d71920" onclick="delNote('${n.id}')">🗑</button></div>`).join('')||`<p class="g">${t('No data')}</p>`);
-}
-async function mkFolder(){if(noDemo())return;const n=g('fl_name').trim(),pw=g('fl_pw');if(!n){err='Folder name is required';return render()}if(pw.length<4){err='Password must be at least 4 characters';return render()}const{error}=await sb.rpc('rx_create_folder',{p_name:n,p_pw:pw});if(error)err=error.message;fNew=false;FLl=false;render()}
-async function openFolder(){const pw=g('fo_pw'),{data,error}=await sb.rpc('rx_open_folder',{p_id:fAsk,p_pw:pw});if(error){await new Promise(r=>setTimeout(r,800));err='Wrong password';return render()}fOpen=fAsk;fAsk=null;fPw=pw;fNotes=data||[];fEd=null;render()}
-function closeFolder(){fOpen=null;fAsk=null;fPw='';fNotes=[];fEd=null;render()}
-async function pushNotes(){const{error}=await sb.rpc('rx_save_notes',{p_id:fOpen,p_pw:fPw,p_notes:fNotes});if(error)err='Not saved: '+error.message}
-async function saveNote(){const s1=g('nt_s').trim(),b1=g('nt_b').trim();if(!s1&&!b1){err='Write a subject or a note';return render()}if(fEd){const n=fNotes.find(x=>x.id===fEd);if(n){n.s=s1;n.b=b1}}else fNotes.push({id:uid(),s:s1,b:b1,d:today()});fEd=null;await pushNotes();render()}
-async function delNote(id){if(!confirm('Delete this note?'))return;fNotes=fNotes.filter(x=>x.id!==id);await pushNotes();render()}
-async function rmFolder(id){if(noDemo())return;const f=FL.find(x=>x.id===id);if(!confirm('Delete folder "'+(f?f.name:'')+'" with all its notes?'))return;const{error}=await sb.rpc('rx_delete_folder',{p_id:id});if(error)err=error.message;FLl=false;render()}
 
 boot();
 let _day=today();setInterval(()=>{try{if(today()!==_day){_day=today();if(typeof DB!=='undefined'&&DB&&sec!==undefined)render()}}catch(e){}},60000);
