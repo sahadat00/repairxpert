@@ -342,7 +342,7 @@ function batchDash(b){
   const mi=sum(man.filter(x=>x.type==='income'),x=>x.amt),got=sum(S,s=>s.total);
   return `<h3>📁 Batch ${esc(b)}</h3><div class="grid">${cd('Total Students',S.length,'dark')}${cd('Morning',S.filter(s=>s.batch==='Morning').length)}${cd('Evening',S.filter(s=>s.batch==='Evening').length)}${cd('Total Student Fees',taka(sum(S,s=>s.fee)))}${cd('Training Fee Received',taka(sum(S,s=>s.fp)))}${cd('Instrument Fee',taka(sum(S,s=>s.ins)))}${cd('Total Student Payments',taka(got))}${cd('Total Student Due',taka(sum(S,s=>s.due)),'rd')}${cd('Other Income (batch)',taka(mi))}${cd('Profit (received)',taka(got+mi),'dark')}</div>
   <h3 style="margin-top:14px">📅 ${monthLabel(sm)} <small class="g">(${lang==='bn'?'ব্যাচ শুরুর মাস':'batch start month'})</small></h3><div class="grid">${cd('Monthly Income (incl. Instrument Fee)',taka(mi2))}${cd('Monthly Expenses',taka(me2))}${cd('Net Profit',taka(mi2-me2),mi2-me2>=0?'dark':'rd')}</div>
-  ${tbl(['ID','Name','Phone','Fee','Paid','Due'],S.map(s=>[esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),'<b style="color:#d71920">'+taka(s.due)+'</b>']))}`;
+  ${tbl(['ID','Name','Phone','Fee','Paid','Inst.','🏠 Rent','Due'],S.map(s=>{const m0=today().slice(0,7),paid=sum(HR().filter(p=>p.sid===s.id&&p.month===m0),p=>p.amt),rent=+s.rent||0;return [esc(s.code),esc(s.name),esc(s.phone||''),taka(s.fee),taka(s.fp),taka(s.ins),s.house?`<span style="color:${paid>=rent&&rent>0?'#16a34a':'#d71920'}">${taka(paid)} / ${taka(rent)}</span>`:'-','<b style="color:#d71920">'+taka(s.due)+'</b>']}))}`;
 }
 function yearsList(){
   const cy=today().slice(0,4),ys=new Set([cy]);
