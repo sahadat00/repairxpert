@@ -79,6 +79,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 .sch-e:empty:before{content:'—';color:#aaa}
 .sch-e:focus{border-bottom:2px solid #d71920;background:#fffbe6;color:#111}
 .tk{background:none;border:0;font-size:18px;cursor:pointer;padding:0}
+.mchips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.mchips button{padding:10px 0;font-size:13px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Marcellus&family=Playfair+Display:wght@600&family=Cormorant+SC:wght@600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script></head>
@@ -92,7 +93,7 @@ hr{border:0;border-top:1px solid #eee;margin:12px 0}
 <main id="app"></main>
 
 <script>
-const BN={'Dashboard':'ড্যাশবোর্ড','Students':'স্টুডেন্ট','Service Jobs':'সার্ভিস জব','Service Accounting':'সার্ভিস হিসাব','Employees':'কর্মচারী','Income':'আয়','Expenses':'খরচ','Inventory':'ইনভেন্টরি','Invoices':'ইনভয়েস','Reports':'রিপোর্ট','Users & Security':'ইউজার ও সিকিউরিটি',
+const BN={'Dashboard':'ড্যাশবোর্ড','Students':'স্টুডেন্ট','House Rent':'হাউস রেন্ট','Rent / month':'মাসিক ভাড়া','Service Jobs':'সার্ভিস জব','Service Accounting':'সার্ভিস হিসাব','Employees':'কর্মচারী','Income':'আয়','Expenses':'খরচ','Inventory':'ইনভেন্টরি','Invoices':'ইনভয়েস','Reports':'রিপোর্ট','Users & Security':'ইউজার ও সিকিউরিটি',
 'Total Students':'মোট স্টুডেন্ট','Morning':'সকাল','Evening':'সন্ধ্যা','Total Student Fees':'মোট কোর্স ফি','Total Student Payments':'মোট জমা','Total Student Due':'মোট বকেয়া',"Today's Service Jobs":'আজকের সার্ভিস জব','Pending Jobs':'পেন্ডিং জব','Delivered Jobs':'ডেলিভারি হয়েছে','Monthly Income':'মাসিক আয়','Monthly Expenses':'মাসিক খরচ','Net Profit':'নিট লাভ','Employee Salary Due':'কর্মচারী বেতন বাকি','Customer Due':'কাস্টমার বাকি',
 'Name':'নাম','Phone':'ফোন','Address':'ঠিকানা','Batch':'ব্যাচ','Course Fee':'কোর্স ফি','Date':'তারিখ','Amount':'টাকা','Method':'মাধ্যম','Save':'সংরক্ষণ','Add Payment':'পেমেন্ট যোগ','Payment History':'পেমেন্ট হিস্টরি','Receipt':'রসিদ','Invoice':'ইনভয়েস','Print':'প্রিন্ট','Status':'স্ট্যাটাস','Technician':'টেকনিশিয়ান','Problem':'সমস্যা','Parts Cost':'পার্টস খরচ','Selling Price':'বিক্রয় মূল্য','Profit':'লাভ','Designation':'পদবী','Salary':'বেতন','Bonus':'বোনাস','Advance':'অগ্রিম','Remaining':'বাকি','Category':'ক্যাটাগরি','Description':'বিবরণ','Add':'যোগ করুন','Supplier':'সরবরাহকারী','Quantity':'পরিমাণ','Purchase Price':'ক্রয়মূল্য','Low Stock':'স্টক কম','Activity Log':'অ্যাক্টিভিটি লগ','Backup':'ব্যাকআপ','Restore':'রিস্টোর',
 'Daily':'দৈনিক','Weekly':'সাপ্তাহিক','Monthly':'মাসিক','Yearly':'বার্ষিক','Received':'গ্রহণ করা হয়েছে','In Progress':'চলমান','Ready for Delivery':'ডেলিভারির জন্য প্রস্তুত','Delivered':'ডেলিভারি হয়েছে','Cash':'নগদ','Pending':'পেন্ডিং','Delivery History':'ডেলিভারি হিস্টরি','New Admission':'নতুন ভর্তি','Receive Job':'জব গ্রহণ','Search name / phone / ID':'নাম / ফোন / আইডি খুঁজুন','All batches':'সব ব্যাচ','Due only':'শুধু বকেয়া','Due':'বাকি','Paid':'জমা','No data':'কোনো তথ্য নেই','Total':'মোট','Expense':'খরচ','Export CSV (Excel)':'এক্সেল এক্সপোর্ট','Payment type':'পেমেন্টের ধরন','Phone Model':'ফোন মডেল','Estimated Cost':'আনুমানিক খরচ','Additional Expense':'অতিরিক্ত খরচ','Training':'ট্রেনিং','Servicing':'সার্ভিসিং','Users':'ইউজার','Photos':'ছবি','Batch':'ব্যাচ','Date':'তারিখ','Course Fee':'কোর্স ফি','Student Photo (optional)':'স্টুডেন্টের ছবি (ঐচ্ছিক)','Change photo':'ছবি পরিবর্তন','Add student photo':'স্টুডেন্টের ছবি যোগ করুন','Add Photo':'ছবি যোগ করুন','Caption (optional)':'ক্যাপশন (ঐচ্ছিক)','Service':'সার্ভিস','Common / Admin':'মোট','Department':'বিভাগ','training':'ট্রেনিং','service':'সার্ভিস','common':'কমন','Overall':'সামগ্রিক'};
@@ -106,7 +107,7 @@ const g=id=>document.getElementById(id).value;
 const F=(id,l,type='text',v='',o=null)=>`<div><label>${t(l)}</label>${o?`<select id="${id}">${o.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${t(x)}</option>`).join('')}</select>`:`<input id="${id}" type="${type}" value="${esc(v)}">`}</div>`;
 const METHODS=['Cash','bKash','Nagad','Rocket','Bank'];
 const STAT=['Received','In Progress','Ready for Delivery','Delivered'];
-const SN={training:[['dash','Dashboard'],['stu','Students'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
+const SN={training:[['dash','Dashboard'],['stu','Students'],['hr','House Rent'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 service:[['dash','Dashboard'],['job','Service Jobs'],['acc','Service Accounting'],['inv','Inventory'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports']],
 home:[['dash','Dashboard'],['dtr','Training'],['dsv','Servicing']],
 common:[['dash','Dashboard'],['emp','Employees'],['inc','Income'],['exp','Expenses'],['ivc','Invoices'],['rep','Reports'],['usrs','Users'],['usr','Users & Security']]};
@@ -116,7 +117,7 @@ const adm=()=>{if(role!=='admin'){alert('Admin permission required');return fals
 let DB,sb=null,ver=0,saving=false,pending=false,st=null,me={name:'',role:'employee'},DEMO=false;
 let SB_URL='https://wzqabovqjrmphejpczsk.supabase.co',SB_KEY='sb_publishable_Wpp6txjqQ3b5v87IiQ6wJQ_jFGvP3jf';
 try{if(SB_URL.startsWith('PASTE')){SB_URL=localStorage.getItem('sbu')||SB_URL;SB_KEY=localStorage.getItem('sbk')||SB_KEY}}catch(e){}
-const emptyDB=()=>({c:{stu:0,job:0,n:0},stu:[],sp:[],jobs:[],emps:[],sal:[],tx:[],prod:[],log:[]});
+const emptyDB=()=>({c:{stu:0,job:0,n:0},stu:[],sp:[],hr:[],jobs:[],emps:[],sal:[],tx:[],prod:[],log:[]});
 const setSync=m=>{const e=document.getElementById('sync');if(e)e.textContent=m};
 function save(){if(DEMO)return;setSync('saving...');clearTimeout(st);st=setTimeout(remoteSave,250)}
 async function remoteSave(){
@@ -252,7 +253,7 @@ function render(){
   const hb=document.getElementById('homeBtn'),sn=document.getElementById('secName'),inF=!!fview;
   hb.style.display=(sec||inF)?'':'none';sn.style.display=(sec&&!inF)?'':'none';if(sec)sn.textContent=t(SECN[sec]);
   document.getElementById('nav').innerHTML=(sec&&!inF?SN[sec]:[]).map(([k,l])=>`<button class="${page===k?'on':''}" onclick="page='${k}';ex=null;render()">${t(l)}${k==='usrs'&&pendingN()?' ('+pendingN()+')':''}</button>`).join('');
-  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usrs:usersP};
+  const P={dash:()=>(sec==='common'||sec==='home')?dashP():secDash(),dtr:()=>secDash('training'),dsv:()=>secDash('service'),stu:stuP,hr:hrP,job:jobP,acc:accP,emp:empP,inc:()=>txP('income'),exp:()=>txP('expense'),inv:invP,ivc:ivcP,rep:repP,usr:usrP,usrs:usersP};
   document.getElementById('app').innerHTML=(err?`<div class="err">${esc(err)}</div>`:'')+(inF?folderP():sec?P[page]():homeP());err='';
 }
 function goHome(){sec=null;unl={};page='dash';ex=null;fview=null;fnotes=[];fkeys={};fedit=null;fpend=null;fcreate=false;render()}
@@ -491,11 +492,11 @@ function shrink(file,m){m=m||700;return new Promise((res,rej)=>{const r=new File
 function stuP(){
   const S=DB.stu.map(sSum).filter(s=>(!bf||s.batch===bf)&&(!dueOnly||s.due>0)&&(!q||(bo?String(s.bno||'').toLowerCase()===q.trim().toLowerCase():(s.name+s.phone+s.code+(s.bno||'')).toLowerCase().includes(q.toLowerCase()))));
   let h=`<div class="row"><h2 style="flex:1;margin:0">${t('Students')} (${S.length})</h2><button class="btn" onclick="sf=!sf;render()">+ ${t('New Admission')}</button></div>`;
-  if(sf)h+=`<div class="card"><div class="form">${F('f_id','Student ID (optional)')}${F('f_name','Name')}${F('f_phone','Phone')}${F('f_addr','Address')}${F('f_batch','Batch','text','Morning',['Morning','Evening'])}${F('f_bno','Batch No')}${F('f_fee','Course Fee','number')}${F('f_date','Date','date',today())}${F('f_first','Admission payment now (optional)','number')}<div><label>Student Photo (optional)</label><input id="f_photo" type="file" accept="image/*"></div><button class="btn" onclick="addStu()">${t('Save')}</button></div></div>`;
+  if(sf)h+=`<div class="card"><div class="form">${F('f_id','Student ID (optional)')}${F('f_name','Name')}${F('f_phone','Phone')}${F('f_addr','Address')}${F('f_batch','Batch','text','Morning',['Morning','Evening'])}${F('f_bno','Batch No')}${F('f_fee','Course Fee','number')}${F('f_house','House Rent','text','No',['No','Yes'])}${F('f_rent','Rent / month','number')}${F('f_date','Date','date',today())}${F('f_first','Admission payment now (optional)','number')}<div><label>Student Photo (optional)</label><input id="f_photo" type="file" accept="image/*"></div><button class="btn" onclick="addStu()">${t('Save')}</button></div></div>`;
   h+=`<div class="row"><input style="max-width:250px" id="q" placeholder="${t('Search name / phone / ID')}" value="${esc(q)}" oninput="q=this.value;keep()"><select style="max-width:150px" onchange="bf=this.value;render()"><option value="">${t('All batches')}</option><option value="Morning" ${bf==='Morning'?'selected':''}>${t('Morning')}</option><option value="Evening" ${bf==='Evening'?'selected':''}>${t('Evening')}</option></select><label style="margin:0"><input type="checkbox" style="width:auto" ${dueOnly?'checked':''} onchange="dueOnly=this.checked;render()"> ${t('Due only')}</label><label style="margin:0"><input type="checkbox" style="width:auto" ${bo?'checked':''} onchange="bo=this.checked;render()"> ${lang==='bn'?'ব্যাচ নাম্বার':'Batch No only'}</label></div>`;
   S.forEach(s=>{
-    h+=`<div class="card"><div class="top" onclick="tg('${s.id}')"><div style="display:flex;gap:10px;align-items:center">${s.photo?`<img src="${s.photo}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>`}<div><b>${esc(s.name)}</b> <small class="g">${s.code}</small><br><small class="g">${esc(s.phone)} · ${t(s.batch)}${s.bno?' · Batch '+esc(s.bno):''} · ${s.date}</small></div></div><div style="text-align:right">${t('Paid')}: ${taka(s.fp)} / ${taka(s.fee)}<br><span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span></div></div>`;
-    if(ex===s.id)h+=`<hr><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="line-height:1.8"><b style="font-size:18px">${esc(s.name)}</b> <small class="g">${s.code}</small><br>📞 ${esc(s.phone)||'-'}<br>📍 ${esc(s.addr)||'-'}<br>${t('Batch')}: ${t(s.batch)} · Batch No: <b>${esc(s.bno||'-')}</b> · ${t('Date')}: ${s.date}<br><span onclick="event.stopPropagation()"><input id="bn_edit" placeholder="Batch No" value="${esc(s.bno||'')}" style="width:110px;padding:4px"> <button class="dk" onclick="setBno('${s.id}')">Save Batch No</button></span><br>${t('Course Fee')}: ${taka(s.fee)} · ${t('Paid')}: ${taka(s.fp)} · <span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span><br><button class="dk" style="margin-top:6px" onclick="certDlg('${s.id}')">🎓 Certificate</button> <button class="dk" style="margin-top:6px" onclick="printStu('${s.id}')">🖨 Print profile</button></div><div style="text-align:center;flex:none">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;border-radius:8px;object-fit:cover;cursor:pointer;border:1px solid #ddd" onclick="viewStuPhoto('${s.id}')">`:`<div style="width:110px;height:130px;border-radius:8px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:40px">👤</div>`}<div style="margin-top:6px"><label style="font-size:12px;cursor:pointer;color:#d71920;font-weight:bold">${s.photo?'Change photo':'Add student photo'}<input type="file" accept="image/*" style="display:none" onchange="setStuPhoto('${s.id}',this.files)"></label>${s.photo&&role==='admin'?`<br><a href="#" style="font-size:12px" onclick="delStuPhoto('${s.id}');return false">Remove photo</a>`:''}</div></div></div>`+stuEdit(s)+`<div class="form" style="margin-top:12px">${F('p_kind','Payment type','text','First',['Admission','First','Second','Third','Instrument'])}${F('p_amt','Amount','number')}${F('p_m','Method','text','Cash',METHODS)}${F('p_date','Date','date',today())}<button class="btn" onclick="addSP('${s.id}')">${t('Add Payment')}</button></div><p><b>${t('Payment History')}</b> · Instrument: ${taka(s.ins)}</p>`+
+    h+=`<div class="card"><div class="top" onclick="tg('${s.id}')"><div style="display:flex;gap:10px;align-items:center">${s.photo?`<img src="${s.photo}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>`}<div><b>${esc(s.name)}</b> <small class="g">${s.code}</small><br><small class="g">${esc(s.phone)} · ${t(s.batch)}${s.bno?' · Batch '+esc(s.bno):''} · ${s.date}${s.house?' · 🏠':''}</small></div></div><div style="text-align:right">${t('Paid')}: ${taka(s.fp)} / ${taka(s.fee)}<br><span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span></div></div>`;
+    if(ex===s.id)h+=`<hr><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="line-height:1.8"><b style="font-size:18px">${esc(s.name)}</b> <small class="g">${s.code}</small><br>📞 ${esc(s.phone)||'-'}<br>📍 ${esc(s.addr)||'-'}${s.house?`<br>🏠 ${taka(s.rent)} / month`:''}<br>${t('Batch')}: ${t(s.batch)} · Batch No: <b>${esc(s.bno||'-')}</b> · ${t('Date')}: ${s.date}<br><span onclick="event.stopPropagation()"><input id="bn_edit" placeholder="Batch No" value="${esc(s.bno||'')}" style="width:110px;padding:4px"> <button class="dk" onclick="setBno('${s.id}')">Save Batch No</button></span><br>${t('Course Fee')}: ${taka(s.fee)} · ${t('Paid')}: ${taka(s.fp)} · <span class="${s.due>0?'red':'green'}">${t('Due')}: ${taka(s.due)}</span><br><button class="dk" style="margin-top:6px" onclick="certDlg('${s.id}')">🎓 Certificate</button> <button class="dk" style="margin-top:6px" onclick="printStu('${s.id}')">🖨 Print profile</button></div><div style="text-align:center;flex:none">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;border-radius:8px;object-fit:cover;cursor:pointer;border:1px solid #ddd" onclick="viewStuPhoto('${s.id}')">`:`<div style="width:110px;height:130px;border-radius:8px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:40px">👤</div>`}<div style="margin-top:6px"><label style="font-size:12px;cursor:pointer;color:#d71920;font-weight:bold">${s.photo?'Change photo':'Add student photo'}<input type="file" accept="image/*" style="display:none" onchange="setStuPhoto('${s.id}',this.files)"></label>${s.photo&&role==='admin'?`<br><a href="#" style="font-size:12px" onclick="delStuPhoto('${s.id}');return false">Remove photo</a>`:''}</div></div></div>`+stuEdit(s)+`<div class="form" style="margin-top:12px">${F('p_kind','Payment type','text','First',['Admission','First','Second','Third','Instrument'])}${F('p_amt','Amount','number')}${F('p_m','Method','text','Cash',METHODS)}${F('p_date','Date','date',today())}<button class="btn" onclick="addSP('${s.id}')">${t('Add Payment')}</button></div><p><b>${t('Payment History')}</b> · Instrument: ${taka(s.ins)}</p>`+
       (s.ps.map(p=>ee===p.id?`<div class="card" style="background:#fafafa"><b>✎ Edit payment ${p.no}</b><div class="form" style="margin-top:8px">${F('pe_kind','Payment type','text',p.kind,['Admission','First','Second','Third','Instrument'])}${F('pe_amt','Amount','number',p.amt)}${F('pe_m','Method','text',p.method,METHODS)}${F('pe_date','Date','date',p.date)}<button class="btn" onclick="savePay('${p.id}')">${t('Save')}</button><button class="dk" onclick="ee=null;render()">Cancel</button></div></div>`:`<div class="hist"><div>${p.date} · ${p.kind} · ${p.method}<br><small class="g">${p.no}</small></div><div><b>${taka(p.amt)}</b> <button class="dk" onclick="doc('sp','${p.id}')">${t('Receipt')}</button>${role==='admin'?` <button class="dk" onclick="ee='${p.id}';render()">✎</button> <button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delSP('${p.id}')">🗑</button>`:''}</div></div>`).join('')||t('No data'));
     if(ex===s.id&&role==='admin')h+=`<p style="margin:8px 0 0"><button class="dk" style="background:#d71920;color:#fff;border:0" onclick="delStu('${s.id}')">🗑 Remove student</button></p>`;
     h+='</div>';
@@ -505,7 +506,7 @@ function stuP(){
 async function addStu(){
   if(!g('f_name').trim())return;
   const cid=g('f_id').trim();if(cid&&DB.stu.some(x=>String(x.code).toLowerCase()===cid.toLowerCase())){err='Student ID already used';return render()}
-  const s={id:uid(),code:cid||('RE-'+today().slice(2,4)+'-'+String(++DB.c.stu).padStart(4,'0')),name:g('f_name'),phone:g('f_phone'),addr:g('f_addr'),batch:g('f_batch'),bno:g('f_bno').trim(),fee:+g('f_fee')||0,date:g('f_date')};
+  const s={id:uid(),code:cid||('RE-'+today().slice(2,4)+'-'+String(++DB.c.stu).padStart(4,'0')),name:g('f_name'),phone:g('f_phone'),addr:g('f_addr'),batch:g('f_batch'),bno:g('f_bno').trim(),fee:+g('f_fee')||0,date:g('f_date'),house:g('f_house')==='Yes',rent:+g('f_rent')||0};
   const pf0=document.getElementById('f_photo');if(pf0&&pf0.files[0]){try{s.photo=await shrink(pf0.files[0],400)}catch(e){}}
   DB.stu.unshift(s);log('New student',s.code+' '+s.name);
   if(+g('f_first')>0)stuPay(s.id,'Admission',+g('f_first'),'Cash',s.date);
@@ -514,7 +515,7 @@ async function addStu(){
 function stuEdit(s){
   if(role!=='admin')return '';
   if(ee!==s.id)return `<p style="margin:8px 0"><button class="dk" onclick="ee='${s.id}';render()">✎ Edit student</button></p>`;
-  return `<div class="card" style="background:#fafafa;margin-top:10px"><b>✎ Edit student</b><div class="form" style="margin-top:8px">${F('se_id','Student ID','text',s.code)}${F('se_name','Name','text',s.name)}${F('se_phone','Phone','text',s.phone||'')}${F('se_addr','Address','text',s.addr||'')}${F('se_batch','Batch','text',s.batch||'Morning',['Morning','Evening'])}${F('se_bno','Batch No','text',s.bno||'')}${F('se_fee','Course Fee','number',s.fee)}${F('se_date','Date','date',s.date)}<button class="btn" onclick="saveStu('${s.id}')">${t('Save')}</button><button class="dk" onclick="ee=null;render()">Cancel</button></div></div>`;
+  return `<div class="card" style="background:#fafafa;margin-top:10px"><b>✎ Edit student</b><div class="form" style="margin-top:8px">${F('se_id','Student ID','text',s.code)}${F('se_name','Name','text',s.name)}${F('se_phone','Phone','text',s.phone||'')}${F('se_addr','Address','text',s.addr||'')}${F('se_batch','Batch','text',s.batch||'Morning',['Morning','Evening'])}${F('se_bno','Batch No','text',s.bno||'')}${F('se_fee','Course Fee','number',s.fee)}${F('se_house','House Rent','text',s.house?'Yes':'No',['No','Yes'])}${F('se_rent','Rent / month','number',s.rent||'')}${F('se_date','Date','date',s.date)}<button class="btn" onclick="saveStu('${s.id}')">${t('Save')}</button><button class="dk" onclick="ee=null;render()">Cancel</button></div></div>`;
 }
 function saveStu(id){
   if(!adm())return;
@@ -524,16 +525,16 @@ function saveStu(id){
   if(!cid){err='Student ID is required';return render()}
   if(DB.stu.some(x=>x.id!==id&&String(x.code).toLowerCase()===cid.toLowerCase())){err='Student ID already used';return render()}
   const old=s.code+' '+s.name+' fee '+s.fee+' batch '+s.batch+' no '+(s.bno||'');
-  s.code=cid;s.name=nm;s.phone=g('se_phone');s.addr=g('se_addr');s.batch=g('se_batch');s.bno=g('se_bno').trim();s.fee=+g('se_fee')||0;s.date=g('se_date')||s.date;
+  s.code=cid;s.name=nm;s.phone=g('se_phone');s.addr=g('se_addr');s.batch=g('se_batch');s.bno=g('se_bno').trim();s.fee=+g('se_fee')||0;{const nh=g('se_house')==='Yes';if(nh)delete s.hend;else if(s.house)s.hend=today().slice(0,7);s.house=nh}s.rent=+g('se_rent')||0;s.date=g('se_date')||s.date;
   log('Student edited',old+' -> '+s.code+' '+s.name+' fee '+s.fee+' batch '+s.batch+' no '+s.bno);
   ee=null;save();render();
 }
 function setBno(id){const s=DB.stu.find(x=>x.id===id);if(!s)return;s.bno=g('bn_edit').trim();log('Batch No set',s.code+' '+s.name+' → '+s.bno);save();render()}
 function printStu(id){
-  const s=sSum(DB.stu.find(x=>x.id===id));
+  const s=sSum(DB.stu.find(x=>x.id===id)),hp=HR().filter(p=>p.sid===id).sort((a,b)=>a.month<b.month?-1:1);
   const row=(k,v)=>`<tr><td style="width:35%;color:#666">${k}</td><td>${esc(v)}</td></tr>`;
   const img=s.photo?`<img src="${s.photo}" style="width:120px;height:145px;object-fit:cover;border:1px solid #999">`:'<div style="width:120px;height:145px;border:1px dashed #999"></div>';
-  showDoc(`<div class="h"><div><div class="l"><b>Repair</b> Xpert</div>Training and Service Center<h3 style="margin:14px 0 0">STUDENT PROFILE</h3><div>${esc(s.code)}</div></div><div>${img}</div></div><table>${row('Name',s.name)}${row('Phone',s.phone)}${row('Address',s.addr)}${row('Batch',s.batch)}${row('Batch No',s.bno||'-')}${row('Admission date',s.date)}${row('Course fee',taka(s.fee))}${row('Total paid',taka(s.fp))}<tr class="d"><td>Due</td><td>${taka(s.due)}</td></tr></table><h4 style="margin-top:18px">Payment history</h4><table><tr><th>Date</th><th>Type</th><th>Method</th><th>Receipt</th><th style="text-align:right">Amount</th></tr>${s.ps.map(p=>`<tr><td>${p.date}</td><td>${esc(p.kind)}</td><td>${esc(p.method)}</td><td>${p.no}</td><td style="text-align:right">${taka(p.amt)}</td></tr>`).join('')||'<tr><td colspan="5">-</td></tr>'}</table><p style="margin-top:40px;font-size:12px;color:#777">Computer generated document.</p>`,'student-'+s.code,'');
+  showDoc(`<div class="h"><div><div class="l"><b>Repair</b> Xpert</div>Training and Service Center<h3 style="margin:14px 0 0">STUDENT PROFILE</h3><div>${esc(s.code)}</div></div><div>${img}</div></div><table>${row('Name',s.name)}${row('Phone',s.phone)}${row('Address',s.addr)}${row('Batch',s.batch)}${row('Batch No',s.bno||'-')}${row('Admission date',s.date)}${row('Course fee',taka(s.fee))}${row('Total paid',taka(s.fp))}${row('House rent',s.house?'Yes - '+taka(s.rent)+' / month':'No')}<tr class="d"><td>Due</td><td>${taka(s.due)}</td></tr></table><h4 style="margin-top:18px">Payment history</h4><table><tr><th>Date</th><th>Type</th><th>Method</th><th>Receipt</th><th style="text-align:right">Amount</th></tr>${s.ps.map(p=>`<tr><td>${p.date}</td><td>${esc(p.kind)}</td><td>${esc(p.method)}</td><td>${p.no}</td><td style="text-align:right">${taka(p.amt)}</td></tr>`).join('')||'<tr><td colspan="5">-</td></tr>'}</table>${hp.length||s.house?`<h4 style="margin-top:18px">House rent history</h4><table><tr><th>Month</th><th>Date</th><th>Method</th><th>Receipt</th><th style="text-align:right">Amount</th></tr>${hp.map(p=>`<tr><td>${hLbl(p.month)}</td><td>${p.date}</td><td>${esc(p.method)}</td><td>${p.no}</td><td style="text-align:right">${taka(p.amt)}</td></tr>`).join('')||'<tr><td colspan="5">-</td></tr>'}${hp.length?`<tr class="d"><td colspan="4">Total house rent paid</td><td style="text-align:right">${taka(sum(hp,p=>p.amt))}</td></tr>`:''}</table>`:''}<p style="margin-top:40px;font-size:12px;color:#777">Computer generated document.</p>`,'student-'+s.code,'');
 }
 async function setStuPhoto(id,files){const s=DB.stu.find(x=>x.id===id);if(!s||!files||!files[0])return;try{s.photo=await shrink(files[0],400)}catch(e){err='Could not read the image';return render()}log('Student photo set',s.code+' '+s.name);save();render()}
 function delStuPhoto(id){if(!adm())return;const s=DB.stu.find(x=>x.id===id);if(!s||!confirm('Remove photo of '+s.name+'?'))return;delete s.photo;log('Student photo removed',s.code);save();render()}
@@ -545,6 +546,7 @@ function delStu(id){
   if(!confirm('Remove '+s.name+' ('+s.code+')?'+(ps.length?' Their '+ps.length+' payment(s) will be voided from income. ':' ')+'This is logged in the Activity Log.'))return;
   const ids=ps.map(p=>p.id);
   DB.tx.forEach(x=>{if(x.src&&ids.includes(x.src))x.void=true});
+  const hids=HR().filter(p=>p.sid===id).map(p=>p.id);DB.tx.forEach(x=>{if(x.src&&hids.includes(x.src))x.void=true});DB.hr=HR().filter(p=>p.sid!==id);
   DB.sp=DB.sp.filter(p=>p.sid!==id);
   DB.stu=DB.stu.filter(x=>x.id!==id);
   ex=null;log('Student removed',s.code+' '+s.name+' payments voided: '+ps.length);save();render();
@@ -684,7 +686,7 @@ function paySal(id){
 
 /* ---------- Income / Expense ---------- */
 function txP(type){
-  const cats=type==='income'?(sec==='training'?['Student Admission Fees','Student Installments','Instrument Sales','Other Income']:sec==='service'?['Mobile Repairing Income','Other Income']:['Student Admission Fees','Student Installments','Instrument Sales','Mobile Repairing Income','Other Income']):['Shop Rent','Employee Salary','Parts Purchase','Electricity Bill','Internet Bill','Facebook Marketing','Other Expenses'];
+  const cats=type==='income'?(sec==='training'?['Student Admission Fees','Student Installments','Instrument Sales','House Rent','Other Income']:sec==='service'?['Mobile Repairing Income','Other Income']:['Student Admission Fees','Student Installments','Instrument Sales','House Rent','Mobile Repairing Income','Other Income']):['Shop Rent','Employee Salary','Parts Purchase','Electricity Bill','Internet Bill','Facebook Marketing','Other Expenses'];
   const cm=curM(),L=liveU().filter(x=>x.type===type&&inM(x.date,cm)).sort((a,b)=>b.date.localeCompare(a.date));
   const tr=type==='income'&&sec==='training';
   return `<h2>${t(type==='income'?'Income':'Expenses')}: ${taka(sum(L,x=>x.amt))} <small class="g">(${monthLabel(cm)})</small></h2>${monthSel()}<div class="grid">${cats.map(c=>cd(c,taka(sum(L.filter(x=>x.cat===c),x=>x.amt)))).join('')}</div>
@@ -846,7 +848,9 @@ function reportDoc(){
 }
 function doc(kind,id){
   let title,no2,date,party,lines,sum2;
-  if(kind==='sp'){const p=DB.sp.find(x=>x.id===id),s=sSum(DB.stu.find(x=>x.id===p.sid)),upto=sum(s.ps.filter(x=>x.kind!=='Instrument'&&DB.sp.indexOf(x)<=DB.sp.indexOf(p)),x=>x.amt);
+  if(kind==='hr'){const p=HR().find(x=>x.id===id),s=DB.stu.find(x=>x.id===p.sid),rent=+s.rent||0,upto=sum(HR().filter(x=>x.sid===s.id&&x.month===p.month&&HR().indexOf(x)<=HR().indexOf(p)),x=>x.amt);
+    title='HOUSE RENT RECEIPT';no2=p.no;date=p.date;party=[['Student',s.name],['Student ID',s.code],['Phone',s.phone],['Month',hLbl(p.month)]];lines=[['Payment','House Rent ('+p.method+')'],['Amount received',taka(p.amt)]];sum2=[['Monthly rent',taka(rent)],['Paid this month',taka(upto)],['Remaining balance',taka(Math.max(0,rent-upto)),1]]}
+  else if(kind==='sp'){const p=DB.sp.find(x=>x.id===id),s=sSum(DB.stu.find(x=>x.id===p.sid)),upto=sum(s.ps.filter(x=>x.kind!=='Instrument'&&DB.sp.indexOf(x)<=DB.sp.indexOf(p)),x=>x.amt);
     title='STUDENT PAYMENT RECEIPT';no2=p.no;date=p.date;party=[['Student',s.name],['Student ID',s.code],['Phone',s.phone],['Batch',s.batch]];lines=[['Payment',p.kind+' ('+p.method+')'],['Amount received',taka(p.amt)]];sum2=[['Total course fee',taka(s.fee)],['Total paid',taka(upto)],['Remaining balance',taka(s.fee-upto),1]]}
   else if(kind==='jp'||kind==='job'){const j=kind==='job'?DB.jobs.find(x=>x.id===id):DB.jobs.find(x=>x.pays.some(p=>p.id===id)),p=j.pays.find(x=>x.id===id),paid=p?sum(j.pays.slice(0,j.pays.indexOf(p)+1),x=>x.amt):jPaid(j);
     title='SERVICE INVOICE';no2=p?p.no:'INV-'+j.no;date=p?p.date:j.date;party=[['Customer',j.cname],['Phone',j.phone],['Device',j.model],['IMEI',j.imei],['Job ID',j.no]];lines=[['Problem',j.problem],['Parts',taka(pc(j))],p?['Payment received',taka(p.amt)+' ('+p.method+')']:['Status',j.status]];sum2=[['Total amount',taka(j.price)],['Paid amount',taka(paid)],['Remaining balance',taka(j.price-paid),1]]}
@@ -972,7 +976,6 @@ function schR(keep){
     h+=`<button class="btn" onclick="schAddB()">＋</button>`;
     if(B)h+=`<button class="dk" onclick="schRenB()">✎</button><button class="dk" onclick="schDelB()">🗑</button>`;
     h+=`</div>`;
-    if(B){const d=cls.filter(r=>B.m[r.id]===1).length,x=cls.filter(r=>B.m[r.id]===2).length;h+=`<div style="margin-top:8px;font-size:15px;font-weight:700">✅ ${d} · ❌ ${x} · ⬜ ${cls.length-d-x}</div>`}
     h+=`</div>`;
   }
   h+=`<div><table class="schT"><thead><tr><th style="width:30px">${bn?'নং':'No'}</th><th>THEORY</th><th style="width:58px">TEACHER</th><th style="width:100px">PRACTICAL</th>${bt?`<th style="width:34px">✔</th>`:''}${ed?'<th style="width:30px"></th>':''}</tr></thead><tbody>`;
@@ -1002,6 +1005,47 @@ function schDelR(sid,id){if(!confirm(schBn()?'এই সারিটা মু�
 function schAddB(){const S=SCH(),n=prompt(schBn()?'ব্যাচের নাম / নাম্বার':'Batch name / number',String(S.batches.length+1));if(!n||!n.trim())return;const b={id:uid(),name:n.trim(),m:{}};S.batches.push(b);schB=b.id;save();schR(1)}
 function schRenB(){const B=SCH().batches.find(b=>b.id===schB);if(!B)return;const n=prompt(schBn()?'ব্যাচের নাম':'Batch name',B.name);if(!n||!n.trim())return;B.name=n.trim();save();schR(1)}
 function schDelB(){const S=SCH(),B=S.batches.find(b=>b.id===schB);if(!B||!confirm((schBn()?'ব্যাচ মুছবেন? ':'Delete batch ')+B.name+'?'))return;S.batches=S.batches.filter(b=>b.id!==B.id);schB=S.batches[0]?S.batches[0].id:'';save();schR(1)}
+
+/* ---------- House Rent ---------- */
+const HR=()=>DB.hr||(DB.hr=[]);
+let hm=today().slice(0,7);
+const hLbl=m=>MN[+m.slice(5,7)-1]+' '+m.slice(0,4);
+function hrRows(m){return DB.stu.filter(s=>((s.house||s.hend)&&m>=String(s.date).slice(0,7)&&(!s.hend||m<s.hend))||HR().some(p=>p.sid===s.id&&p.month===m)).map(s=>{const ps=HR().filter(p=>p.sid===s.id&&p.month===m),paid=sum(ps,p=>p.amt),rent=+s.rent||0;return{s,ps,paid,rent,due:Math.max(0,rent-paid)}})}
+function hrP(){
+  const y=hm.slice(0,4),R=hrRows(hm),paid=sum(R,r=>r.paid),due=sum(R,r=>r.due);
+  const ys=[...new Set([today().slice(0,4),y,...HR().map(p=>p.month.slice(0,4)),...DB.stu.map(s=>String(s.date).slice(0,4))])].filter(Boolean).sort();
+  let h=`<div class="row"><h2 style="flex:1;margin:0">🏠 ${t('House Rent')}</h2><select style="max-width:96px" onchange="hm=this.value+hm.slice(4);render()">${ys.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><button class="dk" onclick="hrDoc()">🖨</button></div>`;
+  h+=`<div class="mchips">${MN.map((n,i)=>{const m=y+'-'+String(i+1).padStart(2,'0');return `<button class="${m===hm?'btn':'dk'}" onclick="hm='${m}';render()">${n.slice(0,3)}${HR().some(p=>p.month===m)?' •':''}</button>`}).join('')}</div>`;
+  h+=`<div class="grid"><div class="card">${t('Paid')}<h3 class="green" style="margin:4px 0 0">${taka(paid)}</h3></div><div class="card">${t('Due')}<h3 class="red" style="margin:4px 0 0">${taka(due)}</h3></div></div>`;
+  R.forEach(({s,ps,paid,rent,due})=>{
+    h+=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(s.name)}</b><br><small class="g">${s.bno?'Batch '+esc(s.bno):esc(s.code)}</small></div><div style="text-align:right">${taka(paid)} / ${taka(rent)}<br><span class="${due>0?'red':'green'}">${due>0?taka(due):'✔'}</span></div></div>`;
+    ps.forEach(p=>{h+=`<div class="hist"><div>${p.date} · ${p.method}<br><small class="g">${p.no}</small></div><div><b>${taka(p.amt)}</b> <button class="dk" onclick="doc('hr','${p.id}')">${t('Receipt')}</button>${role==='admin'?` <button class="dk" style="background:#d71920;color:#fff;border:0" onclick="hrDel('${p.id}')">🗑</button>`:''}</div></div>`});
+    if(due>0||!rent)h+=`<div class="row" style="margin:8px 0 0"><input id="ha_${s.id}" type="number" placeholder="৳" value="${due||''}" style="max-width:100px"><select id="hmt_${s.id}" style="max-width:96px">${METHODS.map(x=>`<option>${x}</option>`).join('')}</select><input id="hd_${s.id}" type="date" value="${today()}" style="max-width:150px"><button class="btn" onclick="hrPay('${s.id}')">＋</button></div>`;
+    h+='</div>';
+  });
+  if(!R.length)h+=`<div class="card">${t('No data')}</div>`;
+  return h;
+}
+function hrPay(sid){
+  const s=DB.stu.find(x=>x.id===sid);if(!s)return;const a=+g('ha_'+sid);
+  if(!(a>0)){err='Enter a valid amount';return render()}
+  const paid=sum(HR().filter(p=>p.sid===sid&&p.month===hm),p=>p.amt),rent=+s.rent||0;
+  if(rent>0&&paid+a>rent){err='Amount is more than due ('+taka(rent-paid)+')';return render()}
+  const id=uid(),n=no('HR'),method=g('hmt_'+sid),date=g('hd_'+sid)||today();
+  HR().push({id,sid,month:hm,amt:a,method,date,no:n});
+  addTx('income','House Rent',a,'House Rent '+hm+' - '+s.name,method,date,id,'training');const lt=DB.tx[DB.tx.length-1];lt.name=s.name;lt.batch=s.bno||s.batch;
+  log('House rent payment',n+' '+s.name+' '+hm+' '+taka(a));save();render();
+}
+function hrDel(id){
+  if(!adm())return;const p=HR().find(x=>x.id===id);if(!p)return;
+  if(!confirm('Remove this payment ('+p.no+', '+taka(p.amt)+')? It will be voided from income and logged in the Activity Log.'))return;
+  DB.tx.forEach(x=>{if(x.src===id)x.void=true});DB.hr=HR().filter(x=>x.id!==id);
+  log('House rent payment removed',p.no+' '+taka(p.amt));save();render();
+}
+function hrDoc(){
+  const R=hrRows(hm),c=(v,b)=>`<td style="text-align:right">${taka(v)}</td>`;
+  showDoc(`<div class="h"><div><div class="l"><b>Repair</b> Xpert</div>Training and Service Center<h3 style="margin:14px 0 0">HOUSE RENT</h3><div>${hLbl(hm)}</div></div></div><table><tr><th>Student</th><th>Batch</th><th style="text-align:right">Rent</th><th style="text-align:right">Paid</th><th style="text-align:right">Due</th></tr>${R.map(r=>`<tr><td>${esc(r.s.name)}</td><td>${esc(r.s.bno||'-')}</td>${c(r.rent)}${c(r.paid)}${c(r.due)}</tr>`).join('')||'<tr><td colspan="5">-</td></tr>'}<tr class="d"><td colspan="2">Total</td>${c(sum(R,r=>r.rent))}${c(sum(R,r=>r.paid))}${c(sum(R,r=>r.due))}</tr></table><p style="margin-top:40px;font-size:12px;color:#777">Computer generated document.</p>`,'house-rent-'+hm,'');
+}
 </script>
 </body>
 </html>
